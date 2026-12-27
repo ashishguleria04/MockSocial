@@ -9,6 +9,7 @@ import { StatusBar } from "@/components/phone/StatusBar";
 import { cn, readImage } from "@/lib/utils";
 import {
   bubble,
+  corners,
   ComposerInput,
   describe,
   MessageList,
@@ -23,7 +24,7 @@ import {
 const EmojiPicker = dynamic(() => import("emoji-picker-react"), { ssr: false });
 
 export const InstagramSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const fileInput = useRef<HTMLInputElement>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -46,7 +47,7 @@ export const InstagramSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[13px] pb-[8px] pt-[12px] text-[15px] leading-[20px]">
+      <MessageList text={[15, 20]} className="px-[13px] pb-[8px] pt-[12px]">
         <div className="mb-[12px] text-center text-[12px] opacity-50">Today {messages[0]?.time}</div>
 
         {messages.map((msg, i) => {
@@ -73,10 +74,8 @@ export const InstagramSkin = () => {
                   <div
                     className="whitespace-pre-wrap break-words px-[13px] py-[8px]"
                     style={{
-                      ...bubble(isMe ? meColor : themColor),
-                      borderRadius: isMe
-                        ? `20px ${first ? 20 : near}px ${last ? 20 : near}px 20px`
-                        : `${first ? 20 : near}px 20px 20px ${last ? 20 : near}px`,
+                      borderRadius: corners(isMe, 20, first ? 20 : near, last ? 20 : near),
+                      ...bubble(theme, msg.sender),
                     }}
                   >
                     {msg.text}
@@ -98,21 +97,21 @@ export const InstagramSkin = () => {
         {isTyping && (
           <div className="flex items-end gap-[8px]">
             <SkinAvatar size={28} />
-            <div className="rounded-[20px] px-[14px] py-[13px]" style={bubble(themColor)}><TypingDots className="opacity-45" /></div>
+            <div className="rounded-[20px] px-[14px] py-[13px]" style={bubble(theme, "them")}><TypingDots className="opacity-45" /></div>
           </div>
         )}
       </MessageList>
 
       <div className="px-[12px] pb-[var(--safe-bottom)] pt-[6px]">
         <div className={cn("flex h-[46px] items-center gap-[10px] rounded-full pl-[6px] pr-[14px]", isDarkMode ? "bg-[#262626]" : "bg-[#efefef]")}>
-          <span className="grid size-[35px] shrink-0 place-items-center rounded-full bg-[#3797f0] text-white">
+          <span className="grid size-[35px] shrink-0 place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)">
             <Camera className="size-[20px]" strokeWidth={2} />
           </span>
           <ComposerInput composer={composer} placeholder="Message…" className="placeholder:text-current/55" />
           <button type="button" aria-label="Pick an emoji" disabled={!composer.live} onClick={() => setEmojiOpen((open) => !open)}>
             <Smile className="size-[23px]" strokeWidth={1.7} />
           </button>
-          <SendSlot composer={composer} button={<span className="text-[15px] font-semibold text-[#3797f0]">Send</span>}>
+          <SendSlot composer={composer} button={<span className="text-[15px] font-semibold text-(--app-accent)">Send</span>}>
             <Mic className="size-[22px] shrink-0" strokeWidth={1.7} />
             <button type="button" aria-label="Send a photo" disabled={!composer.live} onClick={() => fileInput.current?.click()}>
               <ImageIcon className="size-[23px]" strokeWidth={1.7} />

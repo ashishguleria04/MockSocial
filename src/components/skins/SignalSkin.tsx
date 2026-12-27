@@ -6,6 +6,7 @@ import { StatusBar } from "@/components/phone/StatusBar";
 import { cn } from "@/lib/utils";
 import {
   bubble,
+  corners,
   ComposerInput,
   describe,
   MessageList,
@@ -20,7 +21,7 @@ import {
 } from "./kit";
 
 export const SignalSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const field = isDarkMode ? "bg-[#2e2e2e]" : "bg-[#f0f0f0]";
   const surface = isDarkMode ? "bg-[#121212]" : "bg-white";
@@ -41,12 +42,11 @@ export const SignalSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[14px] pb-[8px] pt-[12px] text-[16px] leading-[21px]">
+      <MessageList text={[16, 21]} className="px-[14px] pb-[8px] pt-[12px]">
         <div className="mb-[14px] text-center text-[12px] font-medium opacity-55">Today</div>
 
         {messages.map((msg, i) => {
           const { isMe, first, last, quoted } = describe(messages, i);
-          const color = isMe ? meColor : themColor;
           // Runs of messages tuck into each other on the sender's side
           const near = 5;
           return (
@@ -58,10 +58,8 @@ export const SignalSkin = () => {
               <div
                 className="overflow-hidden px-[12px] py-[7px]"
                 style={{
-                  ...bubble(color),
-                  borderRadius: isMe
-                    ? `18px ${first ? 18 : near}px ${last ? 18 : near}px 18px`
-                    : `${first ? 18 : near}px 18px 18px ${last ? 18 : near}px`,
+                  borderRadius: corners(isMe, 18, first ? 18 : near, last ? 18 : near),
+                  ...bubble(theme, msg.sender),
                 }}
               >
                 {quoted && <Quote message={quoted} accent="currentColor" className="-mx-[5px] bg-white/18" />}
@@ -69,8 +67,12 @@ export const SignalSkin = () => {
                 <TextWithMeta text={msg.text}>
                   <span className="opacity-70">{msg.time}</span>
                   {isMe && (
-                    <span className={cn("grid size-[14px] place-items-center rounded-full", msg.status === "read" ? "bg-white text-[#2c6bed]" : "border border-current opacity-80")}>
-                      {msg.status === "sent" ? <Check className="size-[9px]" strokeWidth={4} /> : <CheckCheck className="size-[10px]" strokeWidth={3.5} />}
+                    <span className={cn("grid size-[14px] place-items-center rounded-full", msg.status === "read" ? "bg-current" : "border border-current opacity-80")}>
+                      {msg.status === "sent" ? (
+                        <Check className="size-[9px]" strokeWidth={4} />
+                      ) : (
+                        <CheckCheck className="size-[10px]" strokeWidth={3.5} color={msg.status === "read" ? theme.me.bubble : "currentColor"} />
+                      )}
                     </span>
                   )}
                 </TextWithMeta>
@@ -84,7 +86,7 @@ export const SignalSkin = () => {
         })}
 
         {isTyping && (
-          <div className="w-fit rounded-[18px] px-[14px] py-[13px]" style={bubble(themColor)}>
+          <div className="w-fit rounded-[18px] px-[14px] py-[13px]" style={bubble(theme, "them")}>
             <TypingDots className="opacity-50" />
           </div>
         )}
@@ -98,7 +100,7 @@ export const SignalSkin = () => {
         </div>
         <SendSlot
           composer={composer}
-          button={<span className="grid size-[34px] place-items-center rounded-full bg-[#2c6bed] text-white"><ArrowUp className="size-[20px]" strokeWidth={2.6} /></span>}
+          button={<span className="grid size-[34px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><ArrowUp className="size-[20px]" strokeWidth={2.6} /></span>}
         >
           <Camera className="size-[24px] shrink-0" strokeWidth={1.6} />
           <Mic className="size-[23px] shrink-0" strokeWidth={1.6} />

@@ -6,6 +6,7 @@ import { StatusBar } from "@/components/phone/StatusBar";
 import { cn } from "@/lib/utils";
 import {
   bubble,
+  corners,
   ComposerInput,
   describe,
   handle,
@@ -20,7 +21,7 @@ import {
 } from "./kit";
 
 export const TikTokSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const surface = isDarkMode ? "bg-[#121212]" : "bg-white";
 
@@ -40,7 +41,7 @@ export const TikTokSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[13px] pb-[8px] pt-[16px] text-[15px] leading-[20px]">
+      <MessageList text={[15, 20]} className="px-[13px] pb-[8px] pt-[16px]">
         <div className="mb-[16px] flex flex-col items-center">
           <SkinAvatar size={62} />
           <div className="mt-[8px] max-w-full truncate text-[16px] font-semibold">{contact.name}</div>
@@ -61,11 +62,10 @@ export const TikTokSkin = () => {
                 {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[260px] rounded-[12px]" />}
                 {(msg.text || quoted) && (
                   <div
-                    className={cn("w-fit max-w-full rounded-[14px] px-[13px] py-[9px]", isMe && "ml-auto")}
+                    className={cn("w-fit max-w-full px-[13px] py-[9px]", isMe && "ml-auto")}
                     style={{
-                      ...bubble(isMe ? meColor : themColor),
-                      borderBottomRightRadius: isMe && last ? 4 : undefined,
-                      borderBottomLeftRadius: !isMe && last ? 4 : undefined,
+                      borderRadius: corners(isMe, 14, 14, last ? 4 : 14),
+                      ...bubble(theme, msg.sender),
                     }}
                   >
                     {quoted && <Quote message={quoted} accent="currentColor" />}
@@ -84,7 +84,7 @@ export const TikTokSkin = () => {
         {isTyping && (
           <div className="flex items-end gap-[8px]">
             <SkinAvatar size={30} />
-            <div className="rounded-[14px] rounded-bl-[4px] px-[14px] py-[13px]" style={bubble(themColor)}><TypingDots className="opacity-45" /></div>
+            <div className="rounded-[14px_14px_14px_4px] px-[14px] py-[13px]" style={bubble(theme, "them")}><TypingDots className="opacity-45" /></div>
           </div>
         )}
       </MessageList>
@@ -97,7 +97,7 @@ export const TikTokSkin = () => {
         </div>
         <SendSlot
           composer={composer}
-          button={<span className="grid size-[38px] place-items-center rounded-full bg-[#fe2c55] text-white"><SendHorizontal className="size-[19px] fill-current" /></span>}
+          button={<span className="grid size-[38px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><SendHorizontal className="size-[19px] fill-current" /></span>}
         >
           <span className="grid size-[26px] shrink-0 place-items-center rounded-full border-2 border-current"><Plus className="size-[16px]" strokeWidth={2.4} /></span>
         </SendSlot>

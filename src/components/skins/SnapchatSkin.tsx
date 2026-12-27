@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { ComposerInput, describe, MessageList, Photo, Reactions, SendSlot, SkinAvatar, TypingDots, useComposer } from "./kit";
 
 export const SnapchatSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const surface = isDarkMode ? "bg-[#121212]" : "bg-white";
   const chip = cn("grid shrink-0 place-items-center rounded-full", isDarkMode ? "bg-[#2a2a2a]" : "bg-[#f0f1f2]");
@@ -28,12 +28,12 @@ export const SnapchatSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[14px] pb-[8px] pt-[12px] text-[16px] font-medium leading-[21px]">
+      <MessageList text={[16, 21]} className="px-[14px] pb-[8px] pt-[12px] font-medium">
         <div className="mb-[4px] text-center text-[11px] font-bold uppercase opacity-45">Today</div>
 
         {messages.map((msg, i) => {
           const { isMe, first, quoted } = describe(messages, i);
-          const color = isMe ? meColor : themColor;
+          const { bubble: color, text } = theme[msg.sender];
           return (
             <div key={msg.id} data-message>
               {first && (
@@ -48,7 +48,7 @@ export const SnapchatSkin = () => {
                   </div>
                 )}
                 {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[260px] max-w-[80%] rounded-[12px]" />}
-                {msg.text && <div className="whitespace-pre-wrap break-words">{msg.text}</div>}
+                {msg.text && <div className="whitespace-pre-wrap break-words" style={{ color: text ?? undefined }}>{msg.text}</div>}
                 <Reactions message={msg} className={cn("mt-[3px]", isDarkMode ? "bg-[#2a2a2a]" : "bg-[#f0f1f2]")} />
               </div>
             </div>
@@ -56,7 +56,7 @@ export const SnapchatSkin = () => {
         })}
 
         {isTyping && (
-          <div className="mt-[12px] flex items-center gap-[8px] text-[13px] font-bold" style={{ color: themColor }}>
+          <div className="mt-[12px] flex items-center gap-[8px] text-[13px] font-bold" style={{ color: theme.them.bubble }}>
             <TypingDots />
             <span className="truncate">{contact.name} is typing…</span>
           </div>
@@ -71,7 +71,7 @@ export const SnapchatSkin = () => {
         </div>
         <SendSlot
           composer={composer}
-          button={<span className="grid size-[40px] place-items-center rounded-full bg-[#0eadff] text-white"><SendHorizontal className="size-[20px] fill-current" /></span>}
+          button={<span className="grid size-[40px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><SendHorizontal className="size-[20px] fill-current" /></span>}
         >
           <Smile className="size-[25px] shrink-0" strokeWidth={2} />
           <Images className="size-[23px] shrink-0" strokeWidth={2} />

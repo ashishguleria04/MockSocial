@@ -1,5 +1,5 @@
 import type { SkinData } from "@/components/phone/skin-data";
-import { getPlatformColors } from "@/lib/platform-colors";
+import { skinTheme } from "@/lib/theme";
 import type { Contact, Message, Platform, PostConfig, StatusBarConfig } from "@/store/useChatStore";
 
 /* The conversation the landing page tells, in every app. */
@@ -30,19 +30,15 @@ export const DEMO_STATUS_BAR: StatusBarConfig = {
   wifi: true,
 };
 
-export const demoSkin = (platform: Platform, isDarkMode: boolean, messages = DEMO_MESSAGES): SkinData => {
-  const colors = getPlatformColors(platform, isDarkMode);
-  return {
-    platform,
-    contact: DEMO_CONTACT,
-    messages,
-    postConfig: DEMO_POST,
-    statusBar: DEMO_STATUS_BAR,
-    isDarkMode,
-    wallpaper: null,
-    showKeyboard: false,
-    isTyping: false,
-    meColor: colors.me,
-    themColor: colors.them,
-  };
-};
+export const demoSkin = (platform: Platform, isDarkMode: boolean, messages = DEMO_MESSAGES): SkinData => ({
+  platform,
+  contact: DEMO_CONTACT,
+  messages,
+  postConfig: DEMO_POST,
+  statusBar: DEMO_STATUS_BAR,
+  isDarkMode,
+  wallpaper: null,
+  showKeyboard: false,
+  isTyping: false,
+  theme: skinTheme(platform, isDarkMode),
+});

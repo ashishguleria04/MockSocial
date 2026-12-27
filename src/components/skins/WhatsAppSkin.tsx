@@ -21,7 +21,7 @@ import {
 } from "./kit";
 
 export const WhatsAppSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const bar = isDarkMode ? "bg-[#161717]" : "bg-white";
 
@@ -34,7 +34,7 @@ export const WhatsAppSkin = () => {
           <SkinAvatar size={37} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[16px] font-semibold leading-[20px]">{contact.name}</div>
-            <div className={cn("truncate text-[12px] leading-[15px]", isTyping ? "text-[#1daa61]" : "opacity-55")}>
+            <div className={cn("truncate text-[12px] leading-[15px]", isTyping ? "text-(--app-accent)" : "opacity-55")}>
               {isTyping ? "typing…" : contact.status}
             </div>
           </div>
@@ -49,7 +49,7 @@ export const WhatsAppSkin = () => {
             className={cn("absolute inset-0 bg-[url(/patterns/doodle.svg)] bg-[length:260px]", isDarkMode ? "opacity-[0.07] invert" : "opacity-[0.09]")}
           />
         )}
-        <MessageList className="relative px-[13px] pb-[10px] pt-[10px] text-[16px] leading-[21px]">
+        <MessageList text={[16, 21]} className="relative px-[13px] pb-[10px] pt-[10px]">
           <div
             className={cn(
               "mx-auto mb-[10px] rounded-[8px] px-[11px] py-[4px] text-[12.500px] font-medium leading-[17px] shadow-[0_1px_0.500px_rgba(0,0,0,0.12)]",
@@ -61,12 +61,11 @@ export const WhatsAppSkin = () => {
 
           {messages.map((msg, i) => {
             const { isMe, last, quoted } = describe(messages, i);
-            const color = isMe ? meColor : themColor;
             const meta = (
               <>
                 <span className="opacity-55">{msg.time}</span>
                 {isMe && (
-                  <span className={msg.status === "read" ? "text-[#0a95f5]" : "opacity-50"}>
+                  <span className={msg.status !== "read" ? "opacity-50" : theme.me.custom ? "" : "text-[#0a95f5]"}>
                     {msg.status === "sent" ? <Check className="size-[15px]" /> : <CheckCheck className="size-[15px]" />}
                   </span>
                 )}
@@ -78,9 +77,9 @@ export const WhatsAppSkin = () => {
                 data-message
                 className={cn("relative w-fit max-w-[80%]", isMe && "ml-auto", last ? "mb-[8px]" : "mb-[2px]", msg.reactions?.length && "mb-[26px]")}
               >
-                {last && <Tail side={msg.sender} color={color} />}
-                <div className="relative rounded-[15px] px-[10px] py-[6px] shadow-[0_1px_0.500px_rgba(0,0,0,0.1)]" style={bubble(color)}>
-                  {quoted && <Quote message={quoted} accent={quoted.sender === "me" ? "#1daa61" : "#a254c8"} className="-mx-[5px] -mt-[1px]" />}
+                {last && <Tail side={msg.sender} />}
+                <div className="relative rounded-[15px] px-[10px] py-[6px] shadow-[0_1px_0.500px_rgba(0,0,0,0.1)]" style={bubble(theme, msg.sender, last)}>
+                  {quoted && <Quote message={quoted} accent={theme[msg.sender].custom ? "currentColor" : quoted.sender === "me" ? theme.accent : "#a254c8"} className="-mx-[5px] -mt-[1px]" />}
                   {msg.image && <Photo src={msg.image} className="-mx-[6px] mb-[3px] max-h-[260px] w-[calc(100%+12px)] max-w-none rounded-[11px]" />}
                   <TextWithMeta text={msg.text}>{meta}</TextWithMeta>
                 </div>
@@ -98,8 +97,8 @@ export const WhatsAppSkin = () => {
 
           {isTyping && (
             <div className="relative w-fit">
-              <Tail side="them" color={themColor} />
-              <div className="relative rounded-[15px] px-[14px] py-[12px]" style={bubble(themColor)}>
+              <Tail side="them" />
+              <div className="relative rounded-[15px] px-[14px] py-[12px]" style={bubble(theme, "them", true)}>
                 <TypingDots className="opacity-50" />
               </div>
             </div>
@@ -115,7 +114,7 @@ export const WhatsAppSkin = () => {
         </div>
         <SendSlot
           composer={composer}
-          button={<span className="grid size-[34px] place-items-center rounded-full bg-[#1daa61] text-white"><SendHorizontal className="size-[18px] fill-current" /></span>}
+          button={<span className="grid size-[34px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><SendHorizontal className="size-[18px] fill-current" /></span>}
         >
           <Camera className="size-[24px] shrink-0" strokeWidth={1.6} />
           <Mic className="size-[23px] shrink-0" strokeWidth={1.6} />

@@ -21,10 +21,10 @@ import {
 const FALLBACK = "bg-[#f1d9e6] text-[#8c2f5f]";
 
 export const TeamsSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const bar = isDarkMode ? "bg-[#292929]" : "bg-white";
-  const purple = isDarkMode ? "text-[#a6a7dc]" : "text-[#5b5fc7]";
+  const purple = "text-(--app-accent)";
 
   return (
     <div className={cn("flex h-full flex-col font-phone", isDarkMode ? "text-white" : "text-[#242424]", !wallpaper && (isDarkMode ? "bg-[#1f1f1f]" : "bg-[#f5f5f5]"))}>
@@ -45,7 +45,7 @@ export const TeamsSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[13px] pb-[8px] pt-[12px] text-[15px] leading-[21px]">
+      <MessageList text={[15, 21]} className="px-[13px] pb-[8px] pt-[12px]">
         <div className="mb-[4px] text-center text-[12px] font-medium opacity-60">Today</div>
 
         {messages.map((msg, i) => {
@@ -64,8 +64,13 @@ export const TeamsSkin = () => {
                     <span>{msg.time}</span>
                   </div>
                 )}
+<<<<<<< HEAD
                 <div className="relative max-w-full rounded-[8px] px-[11px] py-[7px]" style={bubble(isMe ? meColor : themColor)}>
                   {quoted && <Quote message={quoted} accent="#7f85f5" className="rounded-[4px]" />}
+=======
+                <div className="relative rounded-[8px] px-[11px] py-[7px]" style={bubble(theme, msg.sender)}>
+                  {quoted && <Quote message={quoted} accent={theme[msg.sender].custom ? "currentColor" : theme.accent} className="rounded-[4px]" />}
+>>>>>>> 956e474 (feat(skins): draw every chat with the custom theme)
                   {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[240px] rounded-[4px]" />}
                   {msg.text && <span className="whitespace-pre-wrap break-words">{msg.text}</span>}
                   <Reactions message={msg} className={cn("absolute -bottom-[16px] right-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.18)]", isDarkMode ? "bg-[#3d3d3d]" : "bg-white")} />
@@ -78,7 +83,7 @@ export const TeamsSkin = () => {
         {isTyping && (
           <div className="mt-[11px] flex items-center gap-[8px]">
             <SkinAvatar size={28} fallback={FALLBACK} />
-            <div className="rounded-[8px] px-[12px] py-[12px]" style={bubble(themColor)}><TypingDots className={cn("opacity-80", purple)} /></div>
+            <div className="rounded-[8px] px-[12px] py-[12px]" style={bubble(theme, "them")}><TypingDots className={cn("opacity-80", purple)} /></div>
           </div>
         )}
       </MessageList>

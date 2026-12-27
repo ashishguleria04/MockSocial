@@ -6,6 +6,7 @@ import { StatusBar } from "@/components/phone/StatusBar";
 import { cn } from "@/lib/utils";
 import {
   bubble,
+  corners,
   ComposerInput,
   describe,
   MessageList,
@@ -17,11 +18,11 @@ import {
   useComposer,
 } from "./kit";
 
-const BLUE = "text-[#0a7cff]";
+const BLUE = "text-(--app-accent)";
 const FALLBACK = "bg-[#d8dadf] text-[#65676b]";
 
 export const MessengerSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const surface = isDarkMode ? "bg-black" : "bg-white";
 
@@ -44,7 +45,7 @@ export const MessengerSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[12px] pb-[8px] pt-[12px] text-[16px] leading-[21px]">
+      <MessageList text={[16, 21]} className="px-[12px] pb-[8px] pt-[12px]">
         <div className="mb-[14px] text-center text-[12px] font-medium opacity-50">Today {messages[0]?.time}</div>
 
         {messages.map((msg, i) => {
@@ -68,10 +69,8 @@ export const MessengerSkin = () => {
                   <div
                     className="relative whitespace-pre-wrap break-words px-[13px] py-[8px]"
                     style={{
-                      ...bubble(isMe ? meColor : themColor),
-                      borderRadius: isMe
-                        ? `19px ${first ? 19 : near}px ${last ? 19 : near}px 19px`
-                        : `${first ? 19 : near}px 19px 19px ${last ? 19 : near}px`,
+                      borderRadius: corners(isMe, 19, first ? 19 : near, last ? 19 : near),
+                      ...bubble(theme, msg.sender),
                     }}
                   >
                     {msg.text}
@@ -93,7 +92,7 @@ export const MessengerSkin = () => {
         {isTyping && (
           <div className="flex items-end gap-[8px]">
             <SkinAvatar size={28} fallback={FALLBACK} />
-            <div className="rounded-[19px] px-[14px] py-[13px]" style={bubble(themColor)}><TypingDots className="opacity-45" /></div>
+            <div className="rounded-[19px] px-[14px] py-[13px]" style={bubble(theme, "them")}><TypingDots className="opacity-45" /></div>
           </div>
         )}
       </MessageList>

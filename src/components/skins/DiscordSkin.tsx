@@ -9,7 +9,7 @@ import { ComposerInput, describe, handle, MessageList, Photo, SendSlot, SkinAvat
 const FALLBACK = "bg-[#5865f2] text-white";
 
 export const DiscordSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const surface = isDarkMode ? "bg-[#1c1d22]" : "bg-white";
   const strong = isDarkMode ? "text-white" : "text-[#060607]";
@@ -34,7 +34,7 @@ export const DiscordSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[14px] pb-[8px] pt-[14px] text-[15px] leading-[20px]">
+      <MessageList text={[15, 20]} className="px-[14px] pb-[8px] pt-[14px]">
         <SkinAvatar size={56} fallback={FALLBACK} />
         <div className={cn("mt-[8px] truncate text-[21px] font-bold leading-[26px]", strong)}>{contact.name}</div>
         <p className="mt-[2px] text-[13px] leading-[18px] opacity-75">
@@ -72,7 +72,7 @@ export const DiscordSkin = () => {
                       <span className="shrink-0 text-[12px] opacity-55">{msg.time}</span>
                     </div>
                   )}
-                  {msg.text && <div className="whitespace-pre-wrap break-words">{msg.text}</div>}
+                  {msg.text && <div className="whitespace-pre-wrap break-words" style={{ color: theme[msg.sender].text ?? undefined }}>{msg.text}</div>}
                   {msg.image && <Photo src={msg.image} className="mt-[4px] max-h-[240px] rounded-[8px]" />}
                   {msg.reactions?.length ? (
                     <div className="mt-[5px] flex flex-wrap gap-[4px]">
@@ -104,7 +104,7 @@ export const DiscordSkin = () => {
           </div>
           <SendSlot
             composer={composer}
-            button={<span className="grid size-[38px] place-items-center rounded-full bg-[#5865f2] text-white"><SendHorizontal className="size-[18px] fill-current" /></span>}
+            button={<span className="grid size-[38px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><SendHorizontal className="size-[18px] fill-current" /></span>}
           >
             <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-full", chip)}><Mic className="size-[19px]" /></span>
           </SendSlot>

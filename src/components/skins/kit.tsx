@@ -3,8 +3,9 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useSkin } from "@/components/phone/skin-data";
 import { textOn } from "@/lib/platform-colors";
+import type { SkinTheme } from "@/lib/theme";
 import { clock, cn } from "@/lib/utils";
-import type { Message } from "@/store/useChatStore";
+import type { Message, Sender } from "@/store/useChatStore";
 
 /* Parts every skin shares. A skin decides how these look, the kit decides how they behave. */
 
@@ -12,7 +13,17 @@ import type { Message } from "@/store/useChatStore";
 export const handle = (name: string, separator = "") =>
   name.trim().toLowerCase().replace(/\s+/g, separator) || "username";
 
-export const bubble = (color: string): CSSProperties => ({ backgroundColor: color, color: textOn(color) });
+/** Corners of a bubble that tucks into its neighbors on the sender's side */
+export const corners = (isMe: boolean, radius: number, top: number, bottom: number) =>
+  isMe ? `${radius}px ${top}px ${bottom}px ${radius}px` : `${top}px ${radius}px ${radius}px ${bottom}px`;
+
+/** A bubble's colors, and its corners if the custom theme sets them. Spread it last. */
+export const bubble = (theme: SkinTheme, side: Sender, tail = false): CSSProperties => ({
+  backgroundColor: theme[side].bubble,
+  color: theme[side].text ?? textOn(theme[side].bubble),
+  // A tail only joins up with a corner that is not too round
+  ...(theme.radius !== null && { borderRadius: corners(side === "me", theme.radius, theme.radius, tail ? Math.min(theme.radius, 18) : theme.radius) }),
+});
 
 /** Where a message sits in a run of messages from the same sender, plus what it replies to. */
 export function describe(messages: Message[], index: number) {
@@ -55,18 +66,18 @@ export function Photo({ src, className }: { src: string; className?: string }) {
   return <img src={src} alt="" className={cn("block max-w-full object-cover", className)} />;
 }
 
-/** Scrolling chat area. Keeps the newest message in view. */
+/** Scrolling chat area. Keeps the newest message in view. `text` is the size and line height of messages. */
 export function MessageList({
   children,
   className,
-  style,
+  text: [size, line],
 }: {
   children: ReactNode;
   className?: string;
-  style?: CSSProperties;
+  text: [number, number];
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { messages, isTyping, showKeyboard } = useSkin();
+  const { messages, isTyping, showKeyboard, theme } = useSkin();
   const count = messages.length;
 
   useEffect(() => {
@@ -74,8 +85,13 @@ export function MessageList({
   }, [count, isTyping, showKeyboard]);
 
   return (
-    <div ref={ref} data-scroll className="no-scrollbar min-h-0 flex-1 overflow-y-auto" style={style}>
-      <div className={cn("flex min-h-full flex-col", className)}>{children}</div>
+    <div ref={ref} data-scroll className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+      <div
+        className={cn("flex min-h-full flex-col", className)}
+        style={{ fontSize: size * theme.textScale, lineHeight: `${line * theme.textScale}px` }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -152,13 +168,14 @@ export function TextWithMeta({ text, children }: { text: string; children: React
 }
 
 /** The little hook at the bottom corner of a bubble. */
-export function Tail({ side, color }: { side: "me" | "them"; color: string }) {
+export function Tail({ side }: { side: Sender }) {
+  const { theme } = useSkin();
   return (
     <svg
       viewBox="0 0 12 18"
       aria-hidden="true"
       className={cn("absolute bottom-0 h-[18px] w-[12px]", side === "me" ? "-right-[5px]" : "-left-[5px] -scale-x-100")}
-      style={{ fill: color }}
+      style={{ fill: theme[side].bubble }}
     >
       <path d="M0 0v18c4.500 0.300 8.500-.100 11.700-1.500C8.600 14.900 7 11.500 7 7V0z" />
     </svg>

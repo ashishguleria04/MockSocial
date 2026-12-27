@@ -6,6 +6,7 @@ import { StatusBar } from "@/components/phone/StatusBar";
 import { cn } from "@/lib/utils";
 import {
   bubble,
+  corners,
   ComposerInput,
   describe,
   handle,
@@ -21,7 +22,7 @@ import {
 const FALLBACK = "bg-[#6b7b88] text-white";
 
 export const XSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const surface = isDarkMode ? "bg-black" : "bg-white";
   const muted = isDarkMode ? "text-[#71767b]" : "text-[#536471]";
@@ -39,7 +40,7 @@ export const XSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[15px] pb-[8px] text-[15px] leading-[20px]">
+      <MessageList text={[15, 20]} className="px-[15px] pb-[8px]">
         <div className={cn("mb-[14px] flex flex-col items-center border-b pb-[16px] pt-[10px]", line)}>
           <SkinAvatar size={58} fallback={FALLBACK} />
           <div className="mt-[8px] max-w-full truncate font-bold">{contact.name}</div>
@@ -65,11 +66,10 @@ export const XSkin = () => {
                 <div className="relative">
                   {msg.text && (
                     <div
-                      className="whitespace-pre-wrap break-words rounded-[22px] px-[15px] py-[10px]"
+                      className="whitespace-pre-wrap break-words px-[15px] py-[10px]"
                       style={{
-                        ...bubble(isMe ? meColor : themColor),
-                        borderBottomRightRadius: isMe && last ? 4 : undefined,
-                        borderBottomLeftRadius: !isMe && last ? 4 : undefined,
+                        borderRadius: corners(isMe, 22, 22, last ? 4 : 22),
+                        ...bubble(theme, msg.sender),
                       }}
                     >
                       {msg.text}
@@ -94,18 +94,18 @@ export const XSkin = () => {
         {isTyping && (
           <div className="flex items-end gap-[8px]">
             <SkinAvatar size={30} fallback={FALLBACK} />
-            <div className="rounded-[22px] rounded-bl-[4px] px-[15px] py-[14px]" style={bubble(themColor)}><TypingDots className="opacity-45" /></div>
+            <div className="rounded-[22px_22px_22px_4px] px-[15px] py-[14px]" style={bubble(theme, "them")}><TypingDots className="opacity-45" /></div>
           </div>
         )}
       </MessageList>
 
       <div className={cn("border-t px-[12px] pb-[var(--safe-bottom)] pt-[8px]", surface, line)}>
         <div className={cn("flex h-[40px] items-center gap-[10px] rounded-full pl-[12px] pr-[12px]", isDarkMode ? "bg-[#202327]" : "bg-[#eff3f4]")}>
-          <ImageIcon className="size-[20px] shrink-0 text-[#1d9bf0]" strokeWidth={2} />
-          <span className="grid h-[17px] shrink-0 place-items-center rounded-[4px] border-2 border-[#1d9bf0] px-[2px] text-[8.500px] font-extrabold text-[#1d9bf0]">GIF</span>
+          <ImageIcon className="size-[20px] shrink-0 text-(--app-accent)" strokeWidth={2} />
+          <span className="grid h-[17px] shrink-0 place-items-center rounded-[4px] border-2 border-(--app-accent) px-[2px] text-[8.500px] font-extrabold text-(--app-accent)">GIF</span>
           <ComposerInput composer={composer} placeholder="Start a message" className={isDarkMode ? "placeholder:text-[#71767b]" : "placeholder:text-[#536471]"} />
-          <SendSlot composer={composer} button={<SendHorizontal className="size-[21px] text-[#1d9bf0]" />}>
-            <Mic className="size-[20px] shrink-0 text-[#1d9bf0]" />
+          <SendSlot composer={composer} button={<SendHorizontal className="size-[21px] text-(--app-accent)" />}>
+            <Mic className="size-[20px] shrink-0 text-(--app-accent)" />
           </SendSlot>
         </div>
       </div>

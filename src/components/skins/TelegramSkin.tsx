@@ -21,10 +21,10 @@ import {
 } from "./kit";
 
 export const TelegramSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const bar = isDarkMode ? "bg-[#1c1c1d]" : "bg-[#f7f7f7]";
-  const blue = isDarkMode ? "text-[#3e88f7]" : "text-[#037ee5]";
+  const blue = "text-(--app-accent)";
 
   return (
     <div className={cn("flex h-full flex-col font-phone", isDarkMode ? "text-white" : "text-black")}>
@@ -54,17 +54,18 @@ export const TelegramSkin = () => {
             <div className={cn("absolute inset-0 bg-[url(/patterns/doodle.svg)] bg-[length:240px]", isDarkMode ? "opacity-[0.09] invert" : "opacity-[0.14]")} />
           </>
         )}
-        <MessageList className="relative px-[12px] pb-[8px] pt-[8px] text-[16px] leading-[21px]">
+        <MessageList text={[16, 21]} className="relative px-[12px] pb-[8px] pt-[8px]">
           <div className="mx-auto mb-[8px] rounded-full bg-black/25 px-[10px] py-[2px] text-[13px] font-medium leading-[19px] text-white">Today</div>
 
           {messages.map((msg, i) => {
             const { isMe, last, quoted } = describe(messages, i);
-            const color = isMe ? meColor : themColor;
-            const accent = isMe && !isDarkMode ? "#3fa33f" : isMe ? "#a9cdf0" : "#3e88f7";
+            // My own green bubble has green details. In another color, they take the text's color.
+            const { custom } = theme[msg.sender];
+            const accent = custom ? "currentColor" : !isMe ? theme.accent : isDarkMode ? "#a9cdf0" : "#3fa33f";
             return (
               <div key={msg.id} data-message className={cn("relative w-fit max-w-[80%]", isMe && "ml-auto", last ? "mb-[7px]" : "mb-[2px]")}>
-                {last && <Tail side={msg.sender} color={color} />}
-                <div className="relative overflow-hidden rounded-[16px] px-[11px] py-[6px]" style={bubble(color)}>
+                {last && <Tail side={msg.sender} />}
+                <div className="relative overflow-hidden rounded-[16px] px-[11px] py-[6px]" style={bubble(theme, msg.sender, last)}>
                   {quoted && <Quote message={quoted} accent={accent} className="-mx-[4px]" />}
                   {msg.image && <Photo src={msg.image} className="-mx-[11px] -mt-[6px] mb-[4px] max-h-[260px] w-[calc(100%+22px)] max-w-none" />}
                   <TextWithMeta text={msg.text}>
@@ -76,7 +77,7 @@ export const TelegramSkin = () => {
                     )}
                   </TextWithMeta>
                   {msg.reactions?.length ? (
-                    <Reactions message={msg} className={cn("mb-[2px] mt-[5px]", isMe && !isDarkMode ? "bg-[#c3edab]" : "bg-[#3e88f7]/18")} />
+                    <Reactions message={msg} className={cn("mb-[2px] mt-[5px]", custom ? "bg-current/15" : isMe && !isDarkMode ? "bg-[#c3edab]" : "bg-[#3e88f7]/18")} />
                   ) : null}
                 </div>
               </div>
@@ -85,8 +86,8 @@ export const TelegramSkin = () => {
 
           {isTyping && (
             <div className="relative w-fit">
-              <Tail side="them" color={themColor} />
-              <div className="relative rounded-[16px] px-[14px] py-[12px]" style={bubble(themColor)}>
+              <Tail side="them" />
+              <div className="relative rounded-[16px] px-[14px] py-[12px]" style={bubble(theme, "them", true)}>
                 <TypingDots className="opacity-45" />
               </div>
             </div>
@@ -102,7 +103,7 @@ export const TelegramSkin = () => {
         </div>
         <SendSlot
           composer={composer}
-          button={<span className="grid size-[33px] place-items-center rounded-full bg-[#037ee5] text-white"><ArrowUp className="size-[20px]" strokeWidth={2.6} /></span>}
+          button={<span className="grid size-[33px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><ArrowUp className="size-[20px]" strokeWidth={2.6} /></span>}
         >
           <Mic className="size-[25px] shrink-0 opacity-55" strokeWidth={1.6} />
         </SendSlot>

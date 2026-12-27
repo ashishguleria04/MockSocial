@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { textOn } from "@/lib/platform-colors";
 import { getPlatform } from "@/lib/platforms";
 import type { MockupType, PhoneStyle, Platform } from "@/store/useChatStore";
 import { Keyboard } from "./Keyboard";
@@ -39,7 +40,7 @@ interface PhoneProps {
 
 /** The whole device: frame, the current app's skin, keyboard and home indicator. */
 export function Phone({ type, size = "default", watermark = false }: PhoneProps) {
-  const { platform, isDarkMode, showKeyboard, wallpaper } = useSkin();
+  const { platform, isDarkMode, showKeyboard, wallpaper, theme } = useSkin();
   const id = getPlatform(platform)?.id;
   const Skin = id && (type === "post" ? POST_SKINS : CHAT_SKINS)[id];
 
@@ -52,6 +53,8 @@ export function Phone({ type, size = "default", watermark = false }: PhoneProps)
           backgroundImage: wallpaper && type === "chat" ? `url("${wallpaper}")` : undefined,
           // Skins pad their bottom bar with this, so it hugs the keyboard when that is open
           ["--safe-bottom" as string]: showKeyboard ? "8px" : "28px",
+          ["--app-accent" as string]: theme.accent,
+          ["--app-on-accent" as string]: textOn(theme.accent),
         }}
       >
         <div key={`${type}-${platform}`} className="min-h-0 flex-1 animate-screen-in">

@@ -19,7 +19,7 @@ import {
 } from "./kit";
 
 export const IMessageSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const lastMessage = messages.at(-1);
 
@@ -28,17 +28,17 @@ export const IMessageSkin = () => {
       <div className={cn("border-b", isDarkMode ? "border-white/12 bg-[#161617]" : "border-black/12 bg-[#f7f7f8]")}>
         <StatusBar />
         <div className="relative flex flex-col items-center pb-[8px] pt-[2px]">
-          <ChevronLeft className="absolute left-[4px] top-[8px] size-[34px] text-[#007aff]" strokeWidth={2.1} />
+          <ChevronLeft className="absolute left-[4px] top-[8px] size-[34px] text-(--app-accent)" strokeWidth={2.1} />
           <SkinAvatar size={48} fallback="bg-[linear-gradient(#a7adbb,#868c99)] text-white" />
           <div className="mt-[4px] flex max-w-[55%] items-center text-[12px] leading-[15px]">
             <span className="truncate">{contact.name}</span>
             <ChevronRight className="-mr-[3px] size-[12px] shrink-0 opacity-35" strokeWidth={3} />
           </div>
-          <Video className="absolute right-[16px] top-[11px] size-[28px] text-[#007aff]" strokeWidth={1.7} />
+          <Video className="absolute right-[16px] top-[11px] size-[28px] text-(--app-accent)" strokeWidth={1.7} />
         </div>
       </div>
 
-      <MessageList className="px-[16px] pb-[8px] pt-[10px] text-[17px] leading-[22px] tracking-[-0.01em]">
+      <MessageList text={[17, 22]} className="px-[16px] pb-[8px] pt-[10px] tracking-[-0.01em]">
         <div className="mb-[8px] text-center text-[11px] leading-[14px] opacity-50">
           <div className="font-semibold">iMessage</div>
           <span className="font-semibold">Today</span> {messages[0]?.time}
@@ -46,7 +46,6 @@ export const IMessageSkin = () => {
 
         {messages.map((msg, i) => {
           const { isMe, last, quoted } = describe(messages, i);
-          const color = isMe ? meColor : themColor;
           return (
             <div
               key={msg.id}
@@ -62,8 +61,8 @@ export const IMessageSkin = () => {
               <div className="relative max-w-[75%]">
                 {msg.text && (
                   <>
-                    {last && <Tail side={msg.sender} color={color} />}
-                    <div className="relative whitespace-pre-wrap break-words rounded-[18px] px-[13px] py-[7px]" style={bubble(color)}>
+                    {last && <Tail side={msg.sender} />}
+                    <div className="relative whitespace-pre-wrap break-words rounded-[18px] px-[13px] py-[7px]" style={bubble(theme, msg.sender, last)}>
                       {msg.text}
                     </div>
                   </>
@@ -85,8 +84,8 @@ export const IMessageSkin = () => {
 
         {isTyping && (
           <div className="relative w-fit">
-            <Tail side="them" color={themColor} />
-            <div className="relative rounded-[18px] px-[14px] py-[14px]" style={bubble(themColor)}>
+            <Tail side="them" />
+            <div className="relative rounded-[18px] px-[14px] py-[14px]" style={bubble(theme, "them", true)}>
               <TypingDots className="opacity-45" />
             </div>
           </div>
@@ -101,7 +100,7 @@ export const IMessageSkin = () => {
           <ComposerInput composer={composer} placeholder="iMessage" className="placeholder:text-current/35" />
           <SendSlot
             composer={composer}
-            button={<span className="grid size-[27px] place-items-center rounded-full bg-[#007aff] text-white"><ArrowUp className="size-[17px]" strokeWidth={3} /></span>}
+            button={<span className="grid size-[27px] place-items-center rounded-full bg-(--app-accent) text-(--app-on-accent)"><ArrowUp className="size-[17px]" strokeWidth={3} /></span>}
           >
             <Mic className="mr-[5px] size-[19px] shrink-0 opacity-45" />
           </SendSlot>

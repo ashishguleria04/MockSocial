@@ -9,7 +9,7 @@ import { ComposerInput, describe, MessageList, Photo, SkinAvatar, useComposer } 
 const FALLBACK = "bg-[#e8912d] text-white";
 
 export const SlackSkin = () => {
-  const { contact, messages, isDarkMode, isTyping, wallpaper } = useSkin();
+  const { contact, messages, isDarkMode, isTyping, theme, wallpaper } = useSkin();
   const composer = useComposer();
   const surface = isDarkMode ? "bg-[#1a1d21]" : "bg-white";
   const line = isDarkMode ? "border-white/12" : "border-black/12";
@@ -32,7 +32,7 @@ export const SlackSkin = () => {
         </div>
       </div>
 
-      <MessageList className="px-[14px] pb-[8px] pt-[10px] text-[15px] leading-[21px]">
+      <MessageList text={[15, 21]} className="px-[14px] pb-[8px] pt-[10px]">
         <div className={cn("mb-[2px] flex items-center gap-[10px] text-[13px] font-bold")}>
           <span className="h-px flex-1 bg-current opacity-12" /><span>Today</span><span className="h-px flex-1 bg-current opacity-12" />
         </div>
@@ -62,7 +62,7 @@ export const SlackSkin = () => {
                     <div className="truncate opacity-75">{quoted.text || "Photo"}</div>
                   </div>
                 )}
-                {msg.text && <div className="whitespace-pre-wrap break-words">{msg.text}</div>}
+                {msg.text && <div className="whitespace-pre-wrap break-words" style={{ color: theme[msg.sender].text ?? undefined }}>{msg.text}</div>}
                 {msg.image && <Photo src={msg.image} className="mt-[5px] max-h-[240px] rounded-[10px]" />}
                 {msg.reactions?.length ? (
                   <div className="mt-[6px] flex flex-wrap gap-[5px]">
@@ -98,7 +98,7 @@ export const SlackSkin = () => {
               aria-label="Send message"
               disabled={!composer.live}
               onClick={composer.submit}
-              className={cn("ml-auto", composer.value.trim() ? "text-[#007a5a]" : "opacity-40")}
+              className={cn("ml-auto", composer.value.trim() ? "text-(--app-accent)" : "opacity-40")}
             >
               <SendHorizontal className="size-[20px] fill-current" strokeWidth={1.5} />
             </button>
