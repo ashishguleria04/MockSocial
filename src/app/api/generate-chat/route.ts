@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { toMessages } from './to-messages';
 
 const PLATFORM_TONES: Record<string, string> = {
   whatsapp: 'casual, informal, uses emojis frequently, short messages, typical WhatsApp chat style',
@@ -48,6 +49,7 @@ RULES:
 - Include appropriate emojis based on the platform style
 - Generate realistic timestamps that progress forward (format: "HH:MM" in 12h like "9:41" or "10:05")
 - Also generate a realistic contact name and status for the other person
+- When someone answers an earlier message that is no longer the latest, or the scenario mentions a thread or replies, quote that message by adding "replyTo" with its number (the first message is 1). Leave "replyTo" out of ordinary messages
 
 RESPOND WITH ONLY VALID JSON in this exact format, no markdown, no code fences:
 {
@@ -99,13 +101,7 @@ status must be "read" for all messages except optionally the very last "me" mess
       throw new Error('Invalid response structure');
     }
 
-    const messages = parsed.messages.map((msg: Record<string, unknown>, i: number) => ({
-      id: Math.random().toString(36).substring(2, 9),
-      text: String(msg.text || ''),
-      sender: msg.sender === 'me' ? 'me' : 'them',
-      time: String(msg.time || `${9 + Math.floor(i / 4)}:${String((i * 3) % 60).padStart(2, '0')}`),
-      status: msg.status || 'read',
-    }));
+    const messages = toMessages(parsed.messages);
 
     const contact = {
       name: String(parsed.contact?.name || 'Friend'),
