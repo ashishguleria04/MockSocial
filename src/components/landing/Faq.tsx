@@ -1,88 +1,51 @@
-"use client";
+import { Plus } from "lucide-react";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-const faqs = [
+const FAQS = [
   {
-    question: "Is MockSocial completely free?",
-    answer: "Yes! MockSocial is an open-source project and is completely free to use. All features, including high-res exports and AI generation, are available at no cost."
+    question: "Do I need an account?",
+    answer: "No. Open the editor and start typing.",
   },
   {
-    question: "How does 'Database-Free Sharing' work?",
-    answer: "When you click Share, the entire state of your mockup (messages, avatars, settings) is compressed using LZ-String and encoded directly into the URL. There is no backend database storing your data."
+    question: "Where do my chats go?",
+    answer:
+      "They stay in your browser. A share link carries the mockup inside the address itself, so there is no database behind it. The one exception is the AI writer, which sends your prompt to Google's Gemini.",
   },
   {
-    question: "Can I use MockSocial on my phone?",
-    answer: "Absolutely. MockSocial is fully responsive. On mobile devices, the canvas scales to fit your screen, and the editing controls slide up as a convenient bottom sheet."
+    question: "Which apps can it draw?",
+    answer:
+      "Chats in WhatsApp, iMessage, Instagram, Messenger, Telegram, Signal, Discord, Slack, Teams, X, Snapchat and TikTok. Posts on Instagram, X, LinkedIn and Threads.",
   },
   {
-    question: "What platforms are supported?",
-    answer: "Currently we support WhatsApp, iMessage, Signal, Slack, Discord, Telegram, Messenger, Instagram, Teams, Snapchat, TikTok, X (Twitter), LinkedIn, and Threads."
+    question: "Does it work on a phone?",
+    answer: "Yes. The controls slide up from the bottom and the mockup stays in view while you edit.",
   },
   {
-    question: "Are the generated PNGs high-resolution?",
-    answer: "Yes, you can configure your export quality. We support 1x, 2x, and 3x pixel-ratios, ensuring crisp text and graphics for any professional presentation."
-  }
+    question: "How big are the images?",
+    answer: "Up to 1110 by 2172 pixels for the standard phone, at the 3× setting. That stays sharp in slides, decks and print.",
+  },
+  {
+    question: "Is there anything I shouldn't use it for?",
+    answer:
+      "Passing a mockup off as a real conversation. It is made for design work, stories, memes, lessons and demos. The watermark is on by default so people can tell what they are looking at.",
+  },
 ];
 
 export function Faq() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   return (
-    <section id="faq" className="py-24 border-t border-border">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <div className="text-center mb-16">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground mb-3">FAQ</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4 text-foreground">Frequently asked questions</h2>
-          <p className="text-muted-foreground text-lg">
-            Got questions? We&apos;ve got answers.
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          {faqs.map((faq, i) => (
-            <div
-              key={i}
-              className={cn(
-                "border rounded-2xl overflow-hidden transition-colors duration-200",
-                openIndex === i
-                  ? "bg-secondary/60 border-foreground/25"
-                  : "bg-card border-border hover:bg-secondary/40"
-              )}
-            >
-              <button
-                type="button"
-                className="flex items-center justify-between w-full p-6 text-left"
-                onClick={() => setOpenIndex(openIndex === i ? null : i)}
-              >
-                <span className="font-semibold text-lg text-foreground">{faq.question}</span>
-                <ChevronDown 
-                  className={cn(
-                    "w-5 h-5 text-muted-foreground transition-transform duration-300",
-                    openIndex === i ? "rotate-180 text-primary" : ""
-                  )} 
-                />
-              </button>
-              <AnimatePresence initial={false}>
-                {openIndex === i && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                  >
-                    <div className="px-6 pb-6 text-muted-foreground leading-relaxed">
-                      {faq.answer}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ))}
-        </div>
+    <section id="faq" className="page grid gap-10 py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:py-20">
+      <h2 className="display text-[clamp(2.250rem,4.500vw,3.750rem)]">Good questions</h2>
+      <div className="grid gap-3">
+        {FAQS.map(({ question, answer }, i) => (
+          <details key={question} name="faq" open={i === 0} className="group">
+            <summary className="bubble-them flex w-fit max-w-[92%] list-none items-center gap-4 bg-secondary py-3.5 pl-5 pr-4 text-lg font-semibold leading-snug transition-colors [--bubble:1.500rem] hover:bg-border dark:hover:bg-input [&::-webkit-details-marker]:hidden">
+              {question}
+              <Plus className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45" />
+            </summary>
+            <p className="bubble-me ml-auto mt-2 w-fit max-w-[92%] bg-primary px-5 py-3.5 leading-relaxed text-primary-foreground animate-message-in [--bubble:1.500rem] sm:max-w-[80%]">
+              {answer}
+            </p>
+          </details>
+        ))}
       </div>
     </section>
   );

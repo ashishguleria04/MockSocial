@@ -37,12 +37,14 @@ Thank you for your interest in contributing to MockSocial! We want to make it as
 MockSocial uses **Next.js 16 (App Router)** and **Zustand** for state management.
 
 - `src/app`: Page routes.
-- `src/components/canvas`: The main phone preview area (`ChatCanvas.tsx` renders the phone frame and dynamically scales it via `ResizeObserver`).
-- `src/components/skins`: Where all the platform-specific UIs live (e.g., `WhatsAppSkin.tsx`).
-- `src/components/sidebar`: The configuration panel. On mobile (`< lg`) the Sidebar renders as a **Framer Motion bottom sheet** triggered by `isMobileSheetOpen` in the store.
+- `src/components/editor`: The editor. `Editor.tsx` lays out the app dock, the Content, Design and Library panels, and the `Stage` that holds the phone.
+- `src/components/phone`: The device. `Phone.tsx` draws the frame and picks the skin; `skin-data.tsx` provides `useSkin()`.
+- `src/components/skins`: Where all the platform-specific UIs live (e.g., `WhatsAppSkin.tsx`), with shared parts in `kit.tsx`.
+- `src/components/landing`: Sections of the home page. They render the same skins with sample data from `src/lib/demo.ts`.
 - `src/store`: Global state management.
 - `src/lib`: Core utilities:
   - `url-state.ts` — URL sharing engine
+  - `platforms.ts` — every supported app: name, icon, and whether it does chats, posts, or both
   - `autofill-utils.ts` — random data generator
   - `export-utils.ts` — GIF frame capture + encode pipeline
   - `templates.ts` — 6 pre-built chat template scenarios
@@ -66,45 +68,44 @@ export type Platform =
 ### 2. Create the Skin Component
 Create a new file in `src/components/skins/YourNewPlatformSkin.tsx`.
 - Copy an existing skin (like `SignalSkin.tsx` or `WhatsAppSkin.tsx`) to get started.
-- Use the `useChatStore` hook to access dynamic data like `messages`, `contactName`, etc.
+- Read data with `useSkin()`, not from the store directly. That lets the home page and tests draw your skin with sample data.
+- Put `data-message` on each message. GIF export uses it to reveal the chat one message at a time.
 
 ```tsx
-import { useChatStore } from "@/store/useChatStore";
+import { useSkin } from "@/components/phone/skin-data";
+import { StatusBar } from "@/components/phone/StatusBar";
+import { MessageList } from "./kit";
 
 export const YourNewPlatformSkin = () => {
-  const { messages, contactName, contactAvatar } = useChatStore();
-  
+  const { contact, messages, isDarkMode } = useSkin();
+
   return (
-    <div className="flex flex-col h-full bg-white">
-      {/* Your UI Implementation */}
+    <div className="flex h-full flex-col font-phone">
+      <StatusBar />
+      {/* Header with contact.name */}
+      <MessageList>
+        {messages.map((msg) => <div key={msg.id} data-message>{msg.text}</div>)}
+      </MessageList>
     </div>
   );
 };
 ```
 
 ### 3. Register the Skin
-Open `src/components/canvas/ChatCanvas.tsx`.
-- Import your new component.
-- Add it to the `renderContent` switch statement.
+Open `src/components/phone/Phone.tsx` and add it to `CHAT_SKINS` or `POST_SKINS`.
 
 ```tsx
-case 'your-new-platform':
-  return <YourNewPlatformSkin />;
+"your-new-platform": dynamic(() => import("../skins/YourNewPlatformSkin").then((m) => m.YourNewPlatformSkin)),
 ```
 
-### 4. Add Sidebar Configuration
-Open `src/components/sidebar/Sidebar.tsx`.
-- Add your platform's configuration object to the `platforms` array. This controls the button in the sidebar.
+### 4. List the Platform
+Open `src/lib/platforms.ts` and add it to `PLATFORMS`. The editor's app dock, the home page and the skin tests all read this list. Its native bubble colors go in `src/lib/platform-colors.ts`.
 
 ```tsx
-{
-  id: "your-new-platform",
-  name: "New Platform",
-  icon: <YourIcon />, // Import from lucide-react
-  color: "bg-blue-500", // Brand color
-  type: "chat" // or "post"
-},
+{ id: "your-new-platform", name: "New Platform", types: ["chat"], Icon: Icons.YourIcon, tile: "#3b82f6" },
 ```
+
+Also add the ID to `validPlatforms` in `src/lib/url-state.ts`, or share links for it will be rejected.
 
 ### 5. Update State Persistence (If needed)
 If your new skin requires **new top-level state fields** in the Zustand store (beyond `messages`, `contact`, etc.), you **must** update `src/lib/url-state.ts`.
@@ -116,32 +117,32 @@ If your new skin requires **new top-level state fields** in the Zustand store (b
 MockSocial is fully mobile-responsive. Please ensure your contributions do not break the mobile experience:
 
 ### How it works
-- **`< 1024px`**: The Sidebar is hidden as a **bottom sheet** (fixed, slides up from the bottom). A blue **"Edit"** FAB at `bottom-4 left-4` opens it via `setMobileSheetOpen(true)` in the Zustand store.
-- **`≥ 1024px`**: The Sidebar is a static left panel (unchanged).
-- The phone mockup auto-scales to fit the viewport width using a `ResizeObserver` in `ChatCanvas.tsx`.
+- **`< 1024px`**: The app dock is a strip along the top. A bar at the bottom opens the Content, Design and Library panels as a sheet, and the phone shrinks to stay visible above it.
+- **`≥ 1024px`**: The dock and the panels sit to the left of the phone.
+- **`≥ 1280px`**: Design gets its own column on the right.
+- The phone always scales to fit the space the `Stage` has left.
 
 ### Testing checklist for contributors
 
 Before opening a PR, open Chrome DevTools → Toggle device toolbar (Ctrl+Shift+M) and verify:
 
-- [ ] At **375px**: Phone mockup is fully visible, "Edit" FAB is visible bottom-left
-- [ ] Tapping "Edit" opens the bottom sheet; tapping backdrop closes it
-- [ ] All Sidebar sections are accessible by scrolling within the sheet
-- [ ] At **1280px**: Sidebar is always visible as a left panel (no sheet/FAB)
+- [ ] At **375px**: The whole phone is visible, and the page does not scroll sideways
+- [ ] Each button in the bottom bar opens its panel; tapping it again, or the handle, closes it
+- [ ] Everything in a panel can be reached by scrolling inside it
+- [ ] At **1280px**: Content on the left, phone in the middle, Design on the right
 - [ ] Download PNG and GIF still work at both breakpoints
 
 ### Key mobile files
 
 | File | Role |
 |---|---|
-| `src/app/globals.css` | Mobile `overflow: auto`, tap highlight removal, touch-action, backdrop CSS |
+| `src/components/editor/Editor.tsx` | Layout at each width, the bottom bar and the sheet |
+| `src/components/editor/Stage.tsx` | Scales the phone to the room it has |
 | `src/store/slices/createAppSlice.ts` | `isMobileSheetOpen` state + `setMobileSheetOpen` action |
-| `src/components/sidebar/Sidebar.tsx` | Bottom-sheet animation, drag handle, backdrop, compact header |
-| `src/components/canvas/ChatCanvas.tsx` | `ResizeObserver` scale, mobile FABs, Edit FAB |
 
 ### Screenshots
 
-| Mobile Canvas | Mobile Sheet Open |
+| Editor | Content panel open |
 |:---:|:---:|
 | ![Mobile canvas](public/screenshots/mobile-canvas.png) | ![Mobile sheet open](public/screenshots/mobile-sheet-open.png) |
 
@@ -157,13 +158,13 @@ Before opening a PR, open Chrome DevTools → Toggle device toolbar (Ctrl+Shift+
 
 MockSocial supports configurable PNG export quality (`1×`, `2×`, `3×` pixel-ratio). The setting is exposed via the `exportQuality` field in the Zustand store (`ExportQuality = 1 | 2 | 3`) and persisted to `localStorage`. The default is `2×`.
 
-If you are extending the export pipeline, pass `exportQuality` as the `pixelRatio` option to `html-to-image`.
+If you are extending the export pipeline, pass `exportQuality` as the `pixelRatio` of `renderPng` in `src/lib/export-utils.ts`.
 
 ## Chat Templates
 
 Pre-built starter conversations live in `src/lib/templates.ts` as a `CHAT_TEMPLATES` array. Each template defines a `platform`, `contact`, and `messages` array.
 
-To add a new template, simply append a new `ChatTemplate` object to `CHAT_TEMPLATES`. The Sidebar will automatically pick it up.
+To add a new template, simply append a new `ChatTemplate` object to `CHAT_TEMPLATES`. The Library panel will automatically pick it up.
 
 ## Asking for Help
 

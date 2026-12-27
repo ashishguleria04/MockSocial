@@ -1,23 +1,21 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-export type InputProps = React.InputHTMLAttributes<HTMLInputElement>
+/** 16px on touch screens, otherwise iOS zooms the page when a field gets focus. */
+export const fieldClass =
+  "w-full rounded-[0.625rem] border border-transparent bg-muted px-3 text-base text-foreground transition-colors placeholder:text-muted-foreground/80 hover:border-input focus-visible:border-foreground focus-visible:bg-card focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 lg:text-sm"
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
-    return (
-      <input
-        type={type}
-        className={cn(
-          "flex h-12 w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm font-medium text-foreground shadow-sm ring-offset-background transition-all duration-75 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground hover:border-accent focus-visible:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
-          className
-        )}
-        ref={ref}
-        {...props}
-      />
-    )
-  }
-)
-Input.displayName = "Input"
+function Input({ className, ...props }: React.ComponentProps<"input">) {
+  return <input className={cn(fieldClass, "h-10 lg:h-9", className)} {...props} />
+}
 
-export { Input }
+function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      className={cn(fieldClass, "field-sizing-content min-h-20 resize-none py-2.5 leading-relaxed", className)}
+      {...props}
+    />
+  )
+}
+
+export { Input, Textarea }

@@ -1,197 +1,126 @@
-"use strict";
+"use client";
 
-import React from "react";
-import { useChatStore } from "@/store/useChatStore";
-import { 
-  ArrowLeft, 
-  Video, 
-  Phone, 
-  MoreVertical, 
-  Smile, 
-  Paperclip, 
-  Camera, 
-  Mic, 
-  Check, 
-  CheckCheck,
-  Plus
-} from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { StatusBar } from "@/components/shared/StatusBar";
+import { Camera, Check, CheckCheck, ChevronLeft, Mic, Phone, Plus, SendHorizontal, Sticker, Video } from "lucide-react";
+import { useSkin } from "@/components/phone/skin-data";
+import { StatusBar } from "@/components/phone/StatusBar";
+import { cn } from "@/lib/utils";
+import {
+  bubble,
+  ComposerInput,
+  describe,
+  MessageList,
+  Photo,
+  Quote,
+  Reactions,
+  SendSlot,
+  SkinAvatar,
+  Tail,
+  TextWithMeta,
+  TypingDots,
+  useComposer,
+} from "./kit";
 
 export const WhatsAppSkin = () => {
-  const { contact, messages, isDarkMode, wallpaper, useCustomColors, meBubbleColor: storeMeColor, themBubbleColor: storeThemColor, isTyping } = useChatStore();
-  const meBubbleColor = useCustomColors ? storeMeColor : null;
-  const themBubbleColor = useCustomColors ? storeThemColor : null;
+  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const composer = useComposer();
+  const bar = isDarkMode ? "bg-[#161717]" : "bg-white";
 
   return (
-    <div className={`flex flex-col h-full relative overflow-hidden font-sans ${wallpaper ? 'bg-transparent' : (isDarkMode ? 'bg-[#0b141a] text-[#e9edef]' : 'bg-[#EFE7DD] text-[#111b21]')}`}>
-      {/* Status Bar */}
-      <div className={`sticky top-0 z-50 ${isDarkMode ? 'bg-[#202c33]' : 'bg-[#008069]'}`}>
-           <StatusBar variant="light" />{/* WhatsApp usually has dark header so light text always? Or depends on mode. 
-                                            Actually deep green header in light mode -> white text.
-                                            Dark mode header -> white/gray text.
-                                            So 'light' variant (white text) works for both usually, 
-                                            but let's check dark mode bg. #202c33 is dark. 
-                                            So yes, white text is safe. */}
-      
-          {/* Header */}
-          <div className={`flex items-center justify-between px-3 pt-2 pb-2 z-10 shadow-sm shrink-0 transition-colors ${isDarkMode ? 'bg-[#202c33] text-[#e9edef]' : 'bg-[#008069] text-white'}`}>
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <button className="p-1 rounded-full hover:bg-white/10 transition-colors -ml-1">
-                 <ArrowLeft className="w-6 h-6" strokeWidth={2} />
-              </button>
-              
-              <div className="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer ml-1">
-                  <Avatar className="w-9 h-9 border border-white/10">
-                    <AvatarImage src={contact.avatar || undefined} className="object-cover" />
-                    <AvatarFallback className="bg-slate-200 text-slate-500 font-bold">
-                      {contact.name.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col justify-center min-w-0 overflow-hidden">
-                      <span className="text-[16px] font-semibold leading-tight truncate">{contact.name}</span>
-                      <span className={`text-[12px] leading-tight truncate font-medium ${isTyping ? (isDarkMode ? 'text-[#00a884] opacity-100' : 'text-white opacity-100 font-semibold') : 'opacity-80'}`}>
-                          {isTyping ? 'typing...' : (contact.status || 'Online')}
-                      </span>
-                  </div>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4 pr-1">
-                <Video className="w-6 h-6 cursor-pointer opacity-90 hover:opacity-100" strokeWidth={1.5} />
-                <Phone className="w-5 h-5 cursor-pointer opacity-90 hover:opacity-100" strokeWidth={1.5} />
-                <MoreVertical className="w-5 h-5 cursor-pointer opacity-90 hover:opacity-100" strokeWidth={2} />
+    <div className={cn("flex h-full flex-col font-phone", isDarkMode ? "text-[#fafafa]" : "text-[#0a0a0a]")}>
+      <div className={bar}>
+        <StatusBar />
+        <div className={cn("flex h-[50px] items-center gap-[10px] border-b pl-[6px] pr-[16px]", isDarkMode ? "border-white/8" : "border-black/8")}>
+          <ChevronLeft className="-mr-[8px] size-[30px]" strokeWidth={1.8} />
+          <SkinAvatar size={37} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[16px] font-semibold leading-[20px]">{contact.name}</div>
+            <div className={cn("truncate text-[12px] leading-[15px]", isTyping ? "text-[#1daa61]" : "opacity-55")}>
+              {isTyping ? "typing…" : contact.status}
             </div>
           </div>
+          <Video className="size-[25px]" strokeWidth={1.6} />
+          <Phone className="ml-[8px] size-[21px]" strokeWidth={1.7} />
+        </div>
       </div>
 
-      {/* Message Area */}
-      <div className={`flex-1 overflow-y-auto p-4 flex flex-col gap-2 scrollbar-hide ${!wallpaper ? "bg-[url('https://camo.githubusercontent.com/854a93c27d64274c4f8f5a0b6ec36ee1d053cfcd934eac6c63bed9eaef9764bd/68747470733a2f2f7765622e77686174736170702e636f6d2f696d672f62672d636861742d74696c652d6461726b5f61346265353132653731393562366237333364393131303234323533653934312e706e67')] bg-opacity-40 bg-repeat bg-[length:400px]" : ""}`}>
-        {/* Date Divider */}
-        <div className="flex justify-center my-4 opacity-90">
-          <span className={`px-3 py-1 rounded-[7px] text-[11px] font-medium shadow-sm uppercase tracking-wide ${isDarkMode ? 'bg-[#202c33] text-[#8696a0]' : 'bg-white/90 text-slate-600'}`}>
+      <div className={cn("relative flex min-h-0 flex-1 flex-col", !wallpaper && (isDarkMode ? "bg-[#0b0c0c]" : "bg-[#f3ede4]"))}>
+        {!wallpaper && (
+          <div
+            className={cn("absolute inset-0 bg-[url(/patterns/doodle.svg)] bg-[length:260px]", isDarkMode ? "opacity-[0.07] invert" : "opacity-[0.09]")}
+          />
+        )}
+        <MessageList className="relative px-[13px] pb-[10px] pt-[10px] text-[16px] leading-[21px]">
+          <div
+            className={cn(
+              "mx-auto mb-[10px] rounded-[8px] px-[11px] py-[4px] text-[12.500px] font-medium leading-[17px] shadow-[0_1px_0.500px_rgba(0,0,0,0.12)]",
+              isDarkMode ? "bg-[#1d1f1f] text-white/65" : "bg-white text-black/60",
+            )}
+          >
             Today
-          </span>
-        </div>
+          </div>
 
-        {messages.map((msg, index) => {
-          const isMe = msg.sender === "me";
-          // Simple grouping logic for tails
-          const nextMsg = messages[index + 1];
-          const isLastInGroup = !nextMsg || nextMsg.sender !== msg.sender;
-          
-          const quotedMessage = msg.replyToId ? messages.find(m => m.id === msg.replyToId) : null;
-          
-          return (
-            <div
-              key={msg.id}
-              className={`flex w-full ${isMe ? "justify-end" : "justify-start"} mb-0.5`}
-            >
+          {messages.map((msg, i) => {
+            const { isMe, last, quoted } = describe(messages, i);
+            const color = isMe ? meColor : themColor;
+            const meta = (
+              <>
+                <span className="opacity-55">{msg.time}</span>
+                {isMe && (
+                  <span className={msg.status === "read" ? "text-[#0a95f5]" : "opacity-50"}>
+                    {msg.status === "sent" ? <Check className="size-[15px]" /> : <CheckCheck className="size-[15px]" />}
+                  </span>
+                )}
+              </>
+            );
+            return (
               <div
-                className={`
-                  relative max-w-[75%] px-3 py-1.5 rounded-lg text-[14.2px] leading-[19px] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]
-                  ${isMe 
-                    ? (isDarkMode ? "text-[#e9edef]" : "text-[#111b21]") + " rounded-tr-none" 
-                    : (isDarkMode ? "text-[#e9edef]" : "text-[#111b21]") + " rounded-tl-none"}
-                `}
-                style={{
-                  backgroundColor: isMe 
-                    ? (meBubbleColor || (isDarkMode ? '#005c4b' : '#d9fdd3'))
-                    : (themBubbleColor || (isDarkMode ? '#202c33' : '#ffffff'))
-                }}
+                key={msg.id}
+                data-message
+                className={cn("relative w-fit max-w-[80%]", isMe && "ml-auto", last ? "mb-[8px]" : "mb-[2px]", msg.reactions?.length && "mb-[26px]")}
               >
-                {/* Tail SVG */}
-                {isLastInGroup && !quotedMessage && (
-                  <span className={`absolute top-0 ${isMe ? "-right-2" : "-left-2"} w-2 h-3 overflow-hidden`}>
-                    <svg viewBox="0 0 8 13" width="8" height="13" className={`w-full h-full fill-current`} style={{ color: isMe ? (meBubbleColor || (isDarkMode ? '#005c4b' : '#d9fdd3')) : (themBubbleColor || (isDarkMode ? '#202c33' : '#ffffff')) }}>
-                       <path d={isMe ? "M5.188 1H0v11.193l6.467-8.625C7.526 2.156 6.958 1 5.188 1z" : "M-2.188 1H3v11.193l-6.467-8.625C-4.526 2.156 -3.958 1 -2.188 1z"} transform={!isMe ? "scale(-1, 1) translate(-8, 0)" : ""} />
-                    </svg>
-                  </span>
-                )}
-                
-                {/* Reply Block */}
-                {quotedMessage && (
-                  <div className={`mt-0.5 mb-1 p-1 rounded-md ${isDarkMode ? 'bg-black/20' : 'bg-black/5'} border-l-4 ${quotedMessage.sender === 'me' ? 'border-[#53bdeb]' : 'border-[#bc6fc9]'}`}>
-                    <div className="flex flex-col px-1.5 pb-0.5">
-                      <span className={`text-[12px] font-semibold leading-tight ${quotedMessage.sender === 'me' ? 'text-[#53bdeb]' : 'text-[#bc6fc9]'}`}>
-                        {quotedMessage.sender === 'me' ? 'You' : contact.name}
-                      </span>
-                      <span className={`text-[13px] truncate leading-tight ${isDarkMode ? 'text-white/70' : 'text-black/60'}`}>
-                        {quotedMessage.text}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                <div className={`pr-16 pb-1 whitespace-pre-wrap break-words ${msg.reactions?.length ? 'mb-2' : ''}`}>
-                  {msg.text}
+                {last && <Tail side={msg.sender} color={color} />}
+                <div className="relative rounded-[15px] px-[10px] py-[6px] shadow-[0_1px_0.500px_rgba(0,0,0,0.1)]" style={bubble(color)}>
+                  {quoted && <Quote message={quoted} accent={quoted.sender === "me" ? "#1daa61" : "#a254c8"} className="-mx-[5px] -mt-[1px]" />}
+                  {msg.image && <Photo src={msg.image} className="-mx-[6px] mb-[3px] max-h-[260px] w-[calc(100%+12px)] max-w-none rounded-[11px]" />}
+                  <TextWithMeta text={msg.text}>{meta}</TextWithMeta>
                 </div>
-                
-                <div className="absolute bottom-1 right-2 flex items-center gap-1 select-none">
-                  <span className={`text-[10px] font-medium ${isMe && isDarkMode ? 'text-[#c1cdd3]' : (isDarkMode ? 'text-[#8696a0]' : 'text-[rgba(17,27,33,0.6)]')}`}>
-                    {msg.time}
-                  </span>
-                  {isMe && <WhatsAppStatusIcon status={msg.status} isDarkMode={isDarkMode} />}
-                </div>
+                <Reactions
+                  message={msg}
+                  className={cn(
+                    "absolute -bottom-[20px] border",
+                    isMe ? "right-[10px]" : "left-[10px]",
+                    isDarkMode ? "border-[#0b0c0c] bg-[#242626]" : "border-black/5 bg-white",
+                  )}
+                />
+              </div>
+            );
+          })}
 
-                {/* Reactions Pill */}
-                {msg.reactions && msg.reactions.length > 0 && (
-                  <div className={`absolute -bottom-3.5 ${isMe ? 'right-2' : 'left-2'} flex items-center gap-0.5 px-1.5 py-0.5 rounded-full border shadow-sm z-10 ${isDarkMode ? 'bg-[#202c33] border-[#2a3942]' : 'bg-white border-white'}`}>
-                    {msg.reactions.map((r, i) => (
-                      <span key={i} className="flex items-center text-[12px]">
-                        {r.emoji}
-                        {r.count > 1 && <span className={`text-[10px] font-bold ml-0.5 ${isDarkMode ? 'text-[#8696a0]' : 'text-[#8696a0]'}`}>{r.count}</span>}
-                      </span>
-                    ))}
-                  </div>
-                )}
+          {isTyping && (
+            <div className="relative w-fit">
+              <Tail side="them" color={themColor} />
+              <div className="relative rounded-[15px] px-[14px] py-[12px]" style={bubble(themColor)}>
+                <TypingDots className="opacity-50" />
               </div>
             </div>
-          );
-        })}
+          )}
+        </MessageList>
       </div>
 
-      {/* Footer */}
-      <div className={`px-2 pt-2 pb-8 flex items-end gap-2 shrink-0 min-h-[60px] ${isDarkMode ? 'bg-[#202c33]' : 'bg-[#f0f2f5]'}`}>
-        <div className={`flex-1 rounded-3xl flex items-end py-2 px-3 shadow-sm min-h-[46px] ${isDarkMode ? 'bg-[#2a3942]' : 'bg-white'}`}>
-            <button className={`p-1 mb-0.5 hover:opacity-80 ${isDarkMode ? 'text-[#8696a0]' : 'text-[#8696a0]'}`}>
-              <Smile className="w-6 h-6" />
-            </button>
-            <input 
-                type="text" 
-                placeholder="Message" 
-                className={`flex-1 min-w-0 bg-transparent outline-none text-[15px] px-3 mb-1.5 placeholder:text-[#8696a0] ${isDarkMode ? 'text-[#e9edef]' : 'text-black'}`}
-                disabled
-            />
-            <div className={`flex items-center gap-3 mb-0.5 mr-1 ${isDarkMode ? 'text-[#8696a0]' : 'text-[#8696a0]'}`}>
-                <button className="hover:opacity-80">
-                   <Paperclip className="w-5 h-5 -rotate-45" />
-                </button>
-               {!messages.length && (
-                 <button className="hover:opacity-80">
-                    <Camera className="w-5 h-5" />
-                 </button>
-               )}
-            </div>
+      <div className={cn("flex items-center gap-[12px] px-[12px] pb-[var(--safe-bottom)] pt-[7px]", bar)}>
+        <Plus className="size-[26px] shrink-0" strokeWidth={1.7} />
+        <div className={cn("flex h-[36px] min-w-0 flex-1 items-center rounded-full border pl-[13px] pr-[9px]", isDarkMode ? "border-white/12 bg-[#242626]" : "border-black/12 bg-white")}>
+          <ComposerInput composer={composer} placeholder="" />
+          <Sticker className="size-[21px] shrink-0 opacity-70" strokeWidth={1.6} />
         </div>
-        <button className={`w-11 h-11 rounded-full flex items-center justify-center shadow-sm text-white active:scale-95 transition-all mb-0.5 ${isDarkMode ? 'bg-[#00a884]' : 'bg-[#008069] hover:bg-[#00705a]'}`}>
-            {messages.length > 0 ? (
-                <Mic className="w-5 h-5" fill="currentColor" />
-            ) : (
-                <Mic className="w-5 h-5" fill="currentColor" />
-            )}
-        </button>
+        <SendSlot
+          composer={composer}
+          button={<span className="grid size-[34px] place-items-center rounded-full bg-[#1daa61] text-white"><SendHorizontal className="size-[18px] fill-current" /></span>}
+        >
+          <Camera className="size-[24px] shrink-0" strokeWidth={1.6} />
+          <Mic className="size-[23px] shrink-0" strokeWidth={1.6} />
+        </SendSlot>
       </div>
     </div>
   );
-};
-
-const WhatsAppStatusIcon = ({ status, isDarkMode }: { status: string, isDarkMode: boolean }) => {
-    const color = status === 'read' ? '#53bdeb' : (isDarkMode ? '#8696a0' : '#8696a0');
-    return (
-        <span className="flex" style={{ color }}>
-            {status === 'sent' && <Check className="w-3.5 h-3.5" strokeWidth={2} />}
-            {status !== 'sent' && <CheckCheck className="w-3.5 h-3.5" strokeWidth={2} />}
-        </span>
-    );
 };

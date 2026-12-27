@@ -1,238 +1,250 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-sans);
+/* The theme toggle sets a class, so `dark:` has to follow the class and not the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * MockSocial design system
+ *
+ * The chat bubble is the shape language: "me" is persimmon with a tight
+ * bottom-right corner, "them" is neutral with a tight bottom-left corner.
+ * Everything else stays quiet so the mockup is the loudest thing on screen.
+ */
+@theme inline {
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-brand), var(--font-ui), ui-sans-serif, sans-serif;
+  /* Text inside the phone. Inter is the closest free match to San Francisco. */
+  --font-phone: var(--font-screen), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
-
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
 
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.06);
-  --shadow-medium: 0 2px 8px -2px rgba(0, 0, 0, 0.08), 0 8px 24px -8px rgba(0, 0, 0, 0.1);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 32px -8px rgba(0, 0, 0, 0.08);
-  --shadow-glow: 0 0 0 1px var(--border), 0 8px 32px -8px rgba(0, 0, 0, 0.16);
+  --shadow-pop: var(--shadow-pop-value);
+  --shadow-phone: var(--shadow-phone-value);
 
-  --animate-float: float 6s ease-in-out infinite;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
-  @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-
-    50% {
-      transform: translateY(-10px);
-    }
-  }
+  --animate-message-in: message-in 420ms var(--ease-out-soft) both;
+  --animate-screen-in: screen-in 260ms ease-out both;
+  --animate-overlay-in: overlay-in 160ms ease-out both;
+  --animate-dialog-in: dialog-in 260ms var(--ease-out-soft) both;
+  --animate-typing: typing 1.2s ease-in-out infinite;
 }
 
-/*
- * Monochrome design system — pure black & white.
- * The only color on screen should come from the phone mockups themselves.
- */
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+
+@keyframes screen-in {
+  from { opacity: 0; }
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+@keyframes typing {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  color-scheme: light;
 
-  --primary: #0a0a0a;
-  --primary-foreground: #ffffff;
-
-  --secondary: #f5f5f5;
-  --secondary-foreground: #0a0a0a;
-
-  --muted: #f5f5f5;
-  --muted-foreground: #6f6f6f;
-
+  --background: #f1f0f5;
+  --foreground: #17151f;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #17151f;
 
-  --border: #e5e5e5;
-  --input: #e5e5e5;
+  --primary: #ff5c2e;
+  --primary-foreground: #1d0b04;
+  --primary-strong: #b8350c;
 
-  --accent: #f0f0f0;
-  --accent-foreground: #0a0a0a;
+  --secondary: #e4e1ed;
+  --secondary-foreground: #17151f;
+  --muted: #f1f0f5;
+  --muted-foreground: #615d70;
 
-  --destructive: #262626;
-  --destructive-foreground: #ffffff;
+  --border: #dedbe8;
+  --input: #c6c1d5;
+  --destructive: #b3123a;
+  --ring: #17151f;
+
+  --shadow-pop-value: 0 1px 2px rgb(23 21 31 / 0.06), 0 12px 32px -8px rgb(23 21 31 / 0.18);
+  --shadow-phone-value: 0 2px 6px rgb(23 21 31 / 0.18), 0 36px 64px -24px rgb(23 21 31 / 0.45);
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #f5f5f5;
+  color-scheme: dark;
 
-  --primary: #f5f5f5;
-  --primary-foreground: #0a0a0a;
+  --background: #13111a;
+  --foreground: #f3f1f9;
+  --card: #1c1a25;
+  --card-foreground: #f3f1f9;
 
-  --secondary: #1a1a1a;
-  --secondary-foreground: #f5f5f5;
+  --primary: #ff6a3f;
+  --primary-foreground: #1d0b04;
+  --primary-strong: #ff9271;
 
-  --muted: #171717;
-  --muted-foreground: #9a9a9a;
+  --secondary: #2d2939;
+  --secondary-foreground: #f3f1f9;
+  --muted: #262330;
+  --muted-foreground: #a8a3b9;
 
-  --card: #111111;
-  --card-foreground: #f5f5f5;
+  --border: #302c3d;
+  --input: #4a4559;
+  --destructive: #ff7d96;
+  --ring: #f3f1f9;
 
-  --border: #262626;
-  --input: #262626;
-
-  --accent: #1f1f1f;
-  --accent-foreground: #f5f5f5;
-
-  --destructive: #e5e5e5;
-  --destructive-foreground: #0a0a0a;
-
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px -4px rgba(0, 0, 0, 0.5);
-  --shadow-medium: 0 2px 8px -2px rgba(0, 0, 0, 0.5), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 32px -8px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 0 1px var(--border), 0 8px 32px -8px rgba(0, 0, 0, 0.6);
+  --shadow-pop-value: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  --shadow-phone-value: 0 2px 6px rgb(0 0 0 / 0.5), 0 36px 64px -24px rgb(0 0 0 / 0.8);
 }
 
-body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-  transition: background-color 150ms ease, color 150ms ease;
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button, a, label, summary, input[type="range"] {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled), summary {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
 }
 
-::selection {
-  background: var(--foreground);
-  color: var(--background);
+@layer components {
+  /* Headings that carry the brand voice */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+  }
+
+  /* The signature shape. Set --bubble to change the size of the soft corners. */
+  .bubble-me {
+    border-radius: var(--bubble, 1.125rem);
+    border-bottom-right-radius: calc(var(--bubble, 1.125rem) * 0.28);
+  }
+
+  .bubble-them {
+    border-radius: var(--bubble, 1.125rem);
+    border-bottom-left-radius: calc(var(--bubble, 1.125rem) * 0.28);
+  }
+
+  .page {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  /* Range input: --fill is the filled share, set inline by <Slider> */
+  .slider {
+    appearance: none;
+    height: 1.5rem;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--secondary) var(--fill, 0%));
+  }
+
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--foreground) var(--fill, 0%), var(--secondary) var(--fill, 0%));
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--foreground);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--foreground);
+  }
 }
 
-/* Glassmorphism Utilities — neutral */
-.glass {
-  background: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-.dark .glass {
-  background: rgba(10, 10, 10, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+@utility thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: var(--shadow-soft);
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-.dark .glass-card {
-  background: rgba(17, 17, 17, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4);
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #d4d4d4;
-  border-radius: 3px;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #404040;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a3a3a3;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
-}
-
-/* Thin scrollbar for inner panels */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-
-/* Text gradient — grayscale ink fade */
-.text-gradient {
-  background: linear-gradient(135deg, #0a0a0a 0%, #6f6f6f 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.dark .text-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #8a8a8a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Monochrome grid backdrop */
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-.dark .bg-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-}
-
-/* Monochrome dot backdrop (editor canvas) */
-.bg-dots {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-.dark .bg-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-}
-
-/* Mobile bottom-sheet backdrop */
-.mobile-sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  z-index: 40;
-}
-
-/* Touch target optimisation */
-button, [role="button"], input[type="range"] {
-  touch-action: manipulation;
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

@@ -30,10 +30,10 @@ MockSocial is a web application that generates high-fidelity social media chat m
 - **Two mockup types**: Chat conversations and social media posts
 - **Real-time editing**: Live visual editing with instant preview including advanced contexts like replies and reactions
 - **No database required**: State fully encoded in URL for sharing
-- **Smart content generation**: Random content via faker.js + AI-powered contextual conversations via Gemini
-- **Animated Exports**: Generate native rolling `.gif` videos simulating realistic chat scrolling directly on the client
+- **Smart content generation**: One-click sample content + AI-powered contextual conversations via Gemini
+- **Animated Exports**: Generate `.gif` files on the client that play a chat one message at a time
 - **Saved Mockups**: Persistent named snapshots of any mockup configuration with one-click restore, stored in `localStorage` via Zustand persist
-- **Fully Mobile Responsive**: Bottom-sheet sidebar, dynamic viewport-aware mockup scaling, and touch-optimised controls across all device sizes
+- **Fully Mobile Responsive**: Panels open as a bottom sheet with the phone still in view above them
 
 ---
 
@@ -52,7 +52,6 @@ MockSocial is a web application that generates high-fidelity social media chat m
 | **modern-gif** | Animated GIF export | ^2.0.4 |
 | **@dnd-kit** | Drag-and-drop | ^6.3.1 / ^10.0.0 |
 | **lucide-react** | Icons | ^0.562.0 |
-| **@faker-js/faker** | Random data | ^10.2.0 |
 | **@google/generative-ai** | AI conversation generation | ^0.24.1 |
 | **emoji-picker-react** | Emoji input (lazy-loaded) | ^4.17.3 |
 | **@vercel/analytics** | Page-view analytics | ^2.0.1 |
@@ -64,88 +63,65 @@ MockSocial is a web application that generates high-fidelity social media chat m
 ## High-Level Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                         Application Layer                        │
-├─────────────────────────────────────────────────────────────────┤
-│  ┌─────────────────────┐     ┌────────────────────────────────┐ │
-│  │     Sidebar         │────▶│     Zustand Store              │ │
-│  │  (User Controls)    │     │  ┌──────────┐ ┌──────────────┐ │ │
-│  │                     │     │  │App Slice │ │ Chat Slice   │ │ │
-│  │  - Platform Select  │     │  │          │ │              │ │ │
-│  │  - Message Editor   │     │  │- platform│ │- messages    │ │ │
-│  │  - Contact Config   │     │  │- theme   │ │- contact     │ │ │
-│  │  - Appearance       │     │  │- mockup  │ │- postConfig  │ │ │
-│  └─────────────────────┘     │  └──────────┘ └──────────────┘ │ │
-│          │                    └────────────────────────────────┘ │
-│          │                              │                        │
-│          ▼                              ▼                        │
-│  ┌─────────────────────────────────────────────────────────────┐│
-│  │                     ChatCanvas                               ││
-│  │  ┌──────────────────────────────────────────────────────┐   ││
-│  │  │              Phone Frame Container                    │   ││
-│  │  │  ┌────────────────────────────────────────────────┐   │   ││
-│  │  │  │              Status Bar                        │   │   ││
-│  │  │  └────────────────────────────────────────────────┘   │   ││
-│  │  │  ┌────────────────────────────────────────────────┐   │   ││
-│  │  │  │         Dynamic Skin Renderer                  │   │   ││
-│  │  │  │  ┌─────────────────────────────────────────┐   │   │   ││
-│  │  │  │  │  SignalSkin / WhatsAppSkin / ...       │   │   │   ││
-│  │  │  │  │  (Platform-specific UI components)     │   │   │   ││
-│  │  │  │  └─────────────────────────────────────────┘   │   │   ││
-│  │  │  └────────────────────────────────────────────────┘   │   ││
-│  │  └──────────────────────────────────────────────────────┘   ││
-│  └─────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────┐        ┌──────────────────────────┐
+│ Editor panels                 │ writes │ Zustand store            │
+│  AppDock       app, chat/post │───────▶│  App    platform, theme  │
+│  ContentPanel  messages, post │        │  Chat   messages, contact│
+│  DesignPanel   look, export   │        │  Post   postConfig       │
+│  LibraryPanel  templates,saves│        │  Saved  savedMockups     │
+└───────────────────────────────┘        └────────────┬─────────────┘
+                                                      │ useSkin()
+                                                      ▼
+┌───────────────────────────────────────────────────────────────────┐
+│ Stage                                                             │
+│  └─ Phone            frame, keyboard, watermark, home indicator   │
+│      └─ Skin         WhatsAppSkin / SignalSkin / ...              │
+│          └─ StatusBar                                             │
+└───────────────────────────────────────────────────────────────────┘
 ```
+
+The home page draws the same `Phone` with sample data by wrapping it in `SkinDataProvider`, so it never touches the store.
 
 ### Data Flow
 
-1. **User Input**: User modifies settings in Sidebar (e.g., changes message, selects platform)
-2. **State Update**: Sidebar calls Zustand store actions to update state
+1. **User Input**: User modifies settings in an editor panel (e.g., changes message, selects platform)
+2. **State Update**: The panel calls Zustand store actions to update state
 3. **Re-render**: React re-renders affected components with new state
-4. **Skin Update**: ChatCanvas detects platform change, renders appropriate skin component
+4. **Skin Update**: Phone detects platform change, renders appropriate skin component
 5. **Export/Share**: User can export as PNG or generate shareable URL
 
 ---
 
 ## Core Components
 
-### 1. ChatCanvas (`src/components/canvas/ChatCanvas.tsx`)
+### 1. Phone (`src/components/phone/Phone.tsx`)
 
-The main rendering component that displays the phone frame and selects the appropriate skin.
+The whole device. It picks the skin for the current platform and mockup type, and adds the frame, keyboard, watermark and home indicator.
 
-**Responsibilities:**
-- Phone frame rendering with realistic design (notch, buttons, shadows)
-- Platform-specific skin selection
-- Screenshot export functionality
-- Watermark and keyboard overlay management
-
-**Key Props:**
-```typescript
-// Uses Zustand store internally
-const { platform, isDarkMode, mockupType, wallpaper, showKeyboard } = useChatStore();
+```tsx
+<Phone type="chat" size="default" watermark />
 ```
 
-### 2. Sidebar (`src/components/sidebar/Sidebar.tsx`)
+`PhoneScale` wraps it wherever it has to shrink, taking its factor from the CSS variable `--scale`.
 
-The control panel for all mockup configurations.
+### 2. Editor (`src/components/editor/Editor.tsx`)
 
-**Sections:**
-- **Platform Selector**: Grid of available messaging apps
-- **Mockup Type Tabs**: Chat vs Post mockup
-- **Message Editor**: Add/edit/delete/reorder messages
-- **Contact/Author**: Name, avatar, status configuration
-- **Appearance**: Theme, wallpaper, status bar settings
-- **Actions**: Generate random content, reset, share, export
+Lays out the workspace and owns the dialogs, the keyboard shortcuts, and the live clock and theme sync.
+
+- **AppDock**: Every app, plus the switch between chat and post
+- **ContentPanel**: Messages (add, edit, reorder, react, reply), contact, or post fields
+- **DesignPanel**: Theme, bubble colors, wallpaper, status bar, phone size, export size
+- **LibraryPanel**: Templates and saved mockups
+- **Stage**: The phone, scaled to fit. Images dropped here go into the mockup
 
 ### 3. Skin Components (`src/components/skins/*.tsx`)
 
-Platform-specific UI implementations following a consistent interface.
+Platform-specific UI implementations. Parts they share, such as the message list, quotes, reactions and the composer, live in `kit.tsx`.
 
 **Skin Interface:**
 ```typescript
-// Each skin receives data from Zustand store
-const { contact, messages, isDarkMode, wallpaper, statusBar, postConfig } = useChatStore();
+// From SkinDataProvider when there is one, otherwise from the store
+const { contact, messages, isDarkMode, wallpaper, statusBar, postConfig } = useSkin();
 ```
 
 **Available Skins:**
@@ -185,7 +161,7 @@ interface AppSlice {
   showWatermark: boolean;
   wallpaper: string | null;
   showKeyboard: boolean;
-  isMobileSheetOpen: boolean; // Controls the mobile bottom-sheet sidebar
+  isMobileSheetOpen: boolean; // Controls the panel sheet on small screens
 
   // Actions
   setMockupType: (type: MockupType) => void;
@@ -299,6 +275,9 @@ export const useChatStore = create<ChatState>()(
         phoneStyle: state.phoneStyle,
         exportQuality: state.exportQuality, // ← user's preferred pixel ratio
         savedMockups: state.savedMockups,   // ← persisted history
+        useCustomColors: state.useCustomColors,
+        meBubbleColor: state.meBubbleColor,
+        themBubbleColor: state.themBubbleColor,
       }),
     }
   )
@@ -362,87 +341,21 @@ MockSocial is fully responsive and works across all device sizes — from narrow
 
 | Breakpoint | Layout |
 |---|---|
-| `< 1024px` (mobile/tablet) | Canvas-first: phone mockup fills the screen; Sidebar hidden by default as a **bottom sheet** |
-| `≥ 1024px` (desktop) | Side-by-side: Sidebar as a fixed left panel (440px), canvas on the right |
+| `< 1024px` | App dock along the top, phone in the middle, a bar at the bottom that opens Content, Design or Library |
+| `≥ 1024px` | App dock and one panel on the left, phone on the right |
+| `≥ 1280px` | Design moves to a column of its own on the right |
 
-### Sidebar Bottom Sheet (`Sidebar.tsx`)
+### Panel Sheet (`Editor.tsx`)
 
-On mobile, the Sidebar renders as a Framer Motion animated drawer:
+On small screens the panel is part of the layout, not an overlay. Opening it takes 54% of the workspace and the phone rescales into what is left, so edits are always visible. `isMobileSheetOpen` and `setMobileSheetOpen` in `createAppSlice.ts` control it. While closed it is `inert`, so it cannot be tabbed into.
 
-```tsx
-<motion.div
-  className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl ..."
-  animate={{ y: isMobileSheetOpen ? 0 : '100%' }}
-  transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-  style={{ maxHeight: isMobileSheetOpen ? '90svh' : undefined }}
->
-  {/* Drag handle */}
-  <div className="lg:hidden w-10 h-1 rounded-full bg-border mx-auto" />
-  {/* ... sidebar content ... */}
-</motion.div>
-```
+### Phone Scaling (`Stage.tsx`)
 
-- A **blurred backdrop** renders behind the sheet; tapping it closes the sheet
-- Inner content uses `overscroll-contain` to prevent the page scrolling underneath
-- Mobile header is compacted — Share, UserAuth, and Pro buttons are hidden (`hidden lg:contents`) to prevent overflow
-
-### Dynamic Mockup Scaling (`ChatCanvas.tsx`)
-
-A `ResizeObserver` computes the correct scale factor for the phone mockup after every container resize:
-
-```typescript
-const compute = () => {
-  const available = wrapper.clientWidth - 32; // 16px padding each side
-  const scale = Math.min(1, available / getMockupWidth());
-  setDynamicScale(scale);
-};
-compute(); // fires immediately on mount
-const obs = new ResizeObserver(compute);
-obs.observe(wrapper);
-```
-
-- Scale is initialised as `null` on the server to avoid hydration mismatches
-- `suppressHydrationWarning` is set on the styled div as a backstop
-
-### Mobile FABs
-
-| Button | Mobile Position | Desktop Position |
-|---|---|---|
-| GIF export | `bottom-4 right-4` · `44×44px` | `bottom-10 right-10` · `56×56px` |
-| PNG download | `bottom-4 right-4` · `48×48px` | `bottom-10 right-10` · `64×64px` |
-| **Edit** (opens sheet) | `bottom-4 left-4` · primary blue pill | hidden (`lg:hidden`) |
-
-### Store State (`createAppSlice.ts`)
-
-```typescript
-isMobileSheetOpen: boolean;            // default: false
-setMobileSheetOpen: (open: boolean) => void;
-```
-
-### CSS Additions (`globals.css`)
-
-```css
-/* Allow scrolling on mobile */
-@media (max-width: 1023px) {
-  body { overflow: auto; overflow-x: hidden; }
-}
-
-/* Remove tap highlight and 300ms delay */
-body { -webkit-tap-highlight-color: transparent; }
-button, [role="button"] { touch-action: manipulation; }
-
-/* Blurred backdrop for bottom sheet */
-.mobile-sheet-backdrop {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.5);
-  backdrop-filter: blur(4px);
-  z-index: 40;
-}
-```
+`Stage` measures its own size and sets `--scale` so the phone fits both the width and the height. `PhoneScale` applies it. Exports are taken from the unscaled phone, so they come out the same size on every screen.
 
 ### Screenshots
 
-| Mobile — Canvas | Mobile — Sheet Open |
+| Mobile — Editor | Mobile — Content Open |
 |:---:|:---:|
 | ![Mobile canvas](public/screenshots/mobile-canvas.png) | ![Mobile sheet open](public/screenshots/mobile-sheet-open.png) |
 
@@ -459,26 +372,17 @@ The Smart Autofill feature generates realistic random content for mockups.
 **Implementation** (`src/lib/autofill-utils.ts`):
 
 ```typescript
-// Uses @faker-js/faker for realistic data generation
+// A person with a matching picture and a status
+export const generateRandomContact = (): Partial<Contact> => { /* ... */ };
 
-export const generateRandomContact = (): Partial<Contact> => {
-  const firstName = faker.person.firstName();
-  const lastName = faker.person.lastName();
-  return {
-    name: `${firstName} ${lastName}`,
-    status: faker.helpers.arrayElement(['Online', 'Busy', 'At the gym', ...]),
-    avatar: faker.image.avatar(),
-  };
-};
+// A conversation with rising timestamps and no repeated lines
+export const generateRandomMessages = (count: number = 5): Message[] => { /* ... */ };
 
-export const generateRandomMessages = (count: number = 5): Message[] => {
-  // Generates realistic chat messages with proper timestamps
-};
-
-export const generateRandomPost = (): Partial<PostConfig> => {
-  // Generates social media post content with engagement metrics
-};
+// A caption with a picture that fits it, and believable counts
+export const generateRandomPost = (): Partial<PostConfig> => { /* ... */ };
 ```
+
+All pictures come from `public/demo`, so autofill and export work without reaching another site.
 
 **Triggered via store action:**
 ```typescript
@@ -509,7 +413,7 @@ export type ExportQuality = 1 | 2 | 3;
 | `2` | 2× (default) | Balanced sharpness for most use cases |
 | `3` | 3× | Maximum resolution for print / high-DPI screens |
 
-The user selects quality via a UI control in the Sidebar; the value is persisted to `localStorage` alongside all other state.
+The user selects quality in the Design panel; the value is persisted to `localStorage` alongside all other state.
 
 ---
 
@@ -522,9 +426,6 @@ export interface ChatTemplate {
   id: string;
   title: string;        // e.g. "Couple Fight"
   description: string;  // e.g. "The silent treatment escalates fast"
-  emoji: string;
-  color: string;        // Tailwind class for card accent
-  textColor: string;
   platform: Platform;   // Pre-selects the matching skin
   contact: Partial<Contact>;
   messages: Omit<Message, 'id'>[];
@@ -535,12 +436,12 @@ export interface ChatTemplate {
 
 | Template | Platform | Description |
 |----------|----------|-------------|
-| Couple Fight 💔 | iMessage | The silent treatment escalates fast |
-| Bestie Recap 🤣 | WhatsApp | Catching up over absolutely nothing |
-| Work Standup 💼 | Slack | Corporate chaos in DMs |
-| Making Plans 🗓️ | Telegram | Nobody can commit to anything |
-| Late Night 🌙 | Instagram | The 2am totally-friends conversation |
-| Post-Party Debrief 🎉 | WhatsApp | The morning after recap |
+| Couple Fight | iMessage | The silent treatment escalates fast |
+| Bestie Recap | WhatsApp | Catching up over absolutely nothing |
+| Work Standup | Slack | Corporate chaos in DMs |
+| Making Plans | Telegram | Nobody can commit to anything |
+| Late Night | Instagram | The 2am totally-friends conversation |
+| Post-Party Debrief | WhatsApp | The morning after recap |
 
 Selecting a template calls `importState()` to hydrate the store with the template's `contact` and `messages`, then switches to the correct `platform`.
 
@@ -553,7 +454,7 @@ The AI Conversation Generator uses **Google Gemini 2.0 Flash** to create realist
 ### Architecture
 
 ```
-User (Sidebar Bot Button)
+User ("Write with AI" in the editor)
     │
     ▼
 AIChatDialog Modal
@@ -629,34 +530,27 @@ To add a new platform skin:
 2. **Create Skin Component** (`src/components/skins/NewPlatformSkin.tsx`):
    ```typescript
    export const NewPlatformSkin = () => {
-     const { contact, messages, isDarkMode, ... } = useChatStore();
+     const { contact, messages, isDarkMode, ... } = useSkin();
      return (
        <div className="platform-specific-styles">
-         {/* UI implementation */}
+         {/* UI implementation, with data-message on each message */}
        </div>
      );
    };
    ```
 
-3. **Register in ChatCanvas** (`src/components/canvas/ChatCanvas.tsx`):
+3. **Register it** in `CHAT_SKINS` or `POST_SKINS` (`src/components/phone/Phone.tsx`):
    ```typescript
-   switch (platform) {
-     case 'new-platform': return <NewPlatformSkin />;
-     // ...
-   }
+   'new-platform': dynamic(() => import('../skins/NewPlatformSkin').then((m) => m.NewPlatformSkin)),
    ```
 
-4. **Add to Sidebar** (`src/components/sidebar/Sidebar.tsx`):
-   ```typescript
-   const platforms: PlatformItem[] = [
-     // Add new platform definition
-   ];
-   ```
+4. **List it** in `PLATFORMS` (`src/lib/platforms.ts`), give it bubble colors in `src/lib/platform-colors.ts`, and add its ID to `validPlatforms` in `src/lib/url-state.ts`.
 
 ### Skin Component Best Practices
 
-- Use Zustand store for all dynamic data
-- Support both light and dark modes via `isDarkMode` prop
+- Read all dynamic data from `useSkin()`
+- Support both light and dark modes via `isDarkMode`
+- Mark each message with `data-message`, which GIF export relies on
 - Use consistent message bubble structure
 - Include metadata (time, read status) for realism
 - Handle empty states gracefully
@@ -675,61 +569,35 @@ mock-social/
 │   │   │   └── auth/[...nextauth]/   # NextAuth routes
 │   │   ├── globals.css               # Global styles
 │   │   ├── layout.tsx                # Root layout
-│   │   └── page.tsx                  # Home page
+│   │   ├── opengraph-image.tsx       # Social preview image
+│   │   ├── page.tsx                  # Home page
+│   │   └── editor/page.tsx           # Editor page
 │   │
 │   ├── components/
-│   │   ├── canvas/                   # Phone frame & rendering
-│   │   │   ├── ChatCanvas.tsx        # Main canvas component
-│   │   │   ├── StatusBar.tsx         # Dynamic status bar
-│   │   │   ├── KeyboardOverlay.tsx   # Keyboard simulation
-│   │   │   └── watermark-overlay.tsx # Watermark display
+│   │   ├── editor/                   # The editor at /editor
+│   │   │   ├── Editor.tsx            # Layout, shortcuts, clock and theme sync
+│   │   │   ├── TopBar.tsx            # Undoable actions, save, share, export
+│   │   │   ├── AppDock.tsx           # App picker, chat or post
+│   │   │   ├── ContentPanel.tsx      # Messages, contact or post fields
+│   │   │   ├── MessageRow.tsx        # One draggable message
+│   │   │   ├── DesignPanel.tsx       # Theme, wallpaper, status bar, export size
+│   │   │   ├── LibraryPanel.tsx      # Templates and saved mockups
+│   │   │   ├── Stage.tsx             # The phone, scaled to fit, with image drop
+│   │   │   └── use-export.ts         # PNG and GIF export
 │   │   │
-│   │   ├── providers/                # React context providers
-│   │   │   ├── auth-provider.tsx     # Session provider
-│   │   │   └── theme-provider.tsx    # Theme provider
+│   │   ├── phone/                    # The device itself
+│   │   │   ├── Phone.tsx             # Frame, current skin, keyboard, watermark
+│   │   │   ├── PhoneFrame.tsx        # Chassis and sizes
+│   │   │   ├── PhoneScale.tsx        # Scales a phone with the --scale variable
+│   │   │   ├── StatusBar.tsx         # Time, signal, wifi, battery
+│   │   │   ├── Keyboard.tsx          # On-screen keyboard
+│   │   │   └── skin-data.tsx         # useSkin(): the data every skin draws from
 │   │   │
-│   │   ├── shared/                   # Reusable components
-│   │   │   ├── ai-chat-dialog.tsx    # AI conversation generator modal
-│   │   │   ├── icons.tsx             # SVG icon definitions
-│   │   │   ├── share-dialog.tsx      # URL sharing dialog
-│   │   │   ├── theme-toggle.tsx      # Theme switcher
-│   │   │   ├── url-hydrator.tsx      # URL state hydration
-│   │   │   └── user-auth-button.tsx  # Auth button
-│   │   │
-│   │   ├── sidebar/                  # Configuration controls
-│   │   │   ├── Sidebar.tsx           # Main sidebar component
-│   │   │   ├── SavedMockupsPanel.tsx # Saved mockup management panel
-│   │   │   └── SortableMessage.tsx   # Draggable message item
-│   │   │
-│   │   ├── skins/                    # Platform-specific skins
-│   │   │   ├── SignalSkin.tsx
-│   │   │   ├── WhatsAppSkin.tsx
-│   │   │   ├── IMessageSkin.tsx
-│   │   │   ├── MessengerSkin.tsx
-│   │   │   ├── TelegramSkin.tsx
-│   │   │   ├── DiscordSkin.tsx
-│   │   │   ├── InstagramSkin.tsx
-│   │   │   ├── SlackSkin.tsx
-│   │   │   ├── TeamsSkin.tsx
-│   │   │   ├── XSkin.tsx
-│   │   │   ├── SnapchatSkin.tsx
-│   │   │   ├── TikTokSkin.tsx
-│   │   │   ├── InstagramPostSkin.tsx
-│   │   │   ├── XPostSkin.tsx
-│   │   │   ├── LinkedInPostSkin.tsx
-│   │   │   └── ThreadsPostSkin.tsx
-│   │   │
-│   │   └── ui/                       # Shadcn/UI primitives
-│   │       ├── button.tsx
-│   │       ├── input.tsx
-│   │       ├── textarea.tsx
-│   │       ├── dialog.tsx
-│   │       ├── avatar.tsx
-│   │       ├── badge.tsx
-│   │       ├── tabs.tsx
-│   │       ├── accordion.tsx
-│   │       ├── separator.tsx
-│   │       └── label.tsx
+│   │   ├── skins/                    # One file per app, plus shared parts in kit.tsx
+│   │   ├── landing/                  # Sections of the home page
+│   │   ├── providers/                # Session and theme providers
+│   │   ├── shared/                   # Dialogs, icons, brand, toasts, URL hydration
+│   │   └── ui/                       # Button, inputs, controls, dialog
 │   │
 │   ├── store/                        # Zustand state management
 │   │   ├── slices/
@@ -741,17 +609,19 @@ mock-social/
 │   │
 │   ├── lib/                          # Utilities
 │   │   ├── utils.ts                  # General utilities (cn function)
+│   │   ├── platforms.ts              # Every supported app
+│   │   ├── platform-colors.ts        # Native bubble colors
+│   │   ├── demo.ts                   # Sample data for the home page
 │   │   ├── url-state.ts              # URL encoding/decoding
 │   │   ├── autofill-utils.ts         # Random content generation
-│   │   ├── export-utils.ts           # GIF construction and native pipelines
+│   │   ├── export-utils.ts           # PNG and GIF rendering
 │   │   └── templates.ts              # Pre-built chat template scenarios
 │   │
 │   ├── auth.ts                       # NextAuth configuration
-│   └── middleware.ts                 # Next.js middleware
+│   └── proxy.ts                      # Auth proxy (Next.js middleware)
 │
 ├── package.json                      # Dependencies
 ├── next.config.ts                    # Next.js configuration
-├── tailwind.config.ts                # Tailwind configuration
 ├── tsconfig.json                     # TypeScript configuration
 └── README.md                         # Project documentation
 ```
@@ -780,9 +650,9 @@ The `SavedMockupsSlice` implements the Memento behavioural pattern: `saveMockup`
 ## Performance Considerations
 
 1. **Lazy Loading**: Heavy components are dynamically imported to keep the initial bundle lean:
-   - All platform skins loaded via `dynamic()` in `ChatCanvas.tsx`
+   - All platform skins loaded via `dynamic()` in `Phone.tsx`
    - `emoji-picker-react` lazy-loaded on first emoji-button click
-   - `generateGifFromElements` imported dynamically only when GIF export is triggered
+   - `export-utils.ts` (html-to-image, modern-gif) imported on the first export
 2. **`optimizePackageImports`**: `next.config.ts` enables Next.js compiler-level tree-shaking for `lucide-react` and `framer-motion`, reducing chunk sizes significantly.
 3. **Persistence**: State persisted to `localStorage` to preserve work between sessions.
 4. **Memoization**: Components use React hooks for efficient re-renders.

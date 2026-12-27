@@ -1,47 +1,83 @@
-import { MessageCircle, Smartphone, Hash, Twitter, MessageSquare, Linkedin, Slack } from "lucide-react";
-import Link from "next/link";
+"use client";
 
-const platforms = [
-  { id: "whatsapp", name: "WhatsApp", icon: <MessageCircle className="w-5 h-5" /> },
-  { id: "imessage", name: "iMessage", icon: <MessageSquare className="w-5 h-5" /> },
-  { id: "instagram", name: "Instagram", icon: <Smartphone className="w-5 h-5" /> },
-  { id: "discord", name: "Discord", icon: <Hash className="w-5 h-5" /> },
-  { id: "x", name: "X (Twitter)", icon: <Twitter className="w-5 h-5" /> },
-  { id: "linkedin", name: "LinkedIn", icon: <Linkedin className="w-5 h-5" /> },
-  { id: "slack", name: "Slack", icon: <Slack className="w-5 h-5" /> },
-];
+import { useInView } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { Phone } from "@/components/phone/Phone";
+import { PhoneScale } from "@/components/phone/PhoneScale";
+import { SkinDataProvider } from "@/components/phone/skin-data";
+import { AppIcon } from "@/components/shared/brand";
+import { Segmented } from "@/components/ui/controls";
+import { demoSkin } from "@/lib/demo";
+import { type PlatformInfo, platformsFor } from "@/lib/platforms";
+import type { MockupType } from "@/store/useChatStore";
 
 export function PlatformShowcase() {
+  const [theme, setTheme] = useState("light");
+
   return (
-    <section id="platforms" className="py-24 border-y border-border bg-secondary/40">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground mb-3">Platforms</p>
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 tracking-tight text-foreground">One editor. 14 platforms.</h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Every platform is recreated with pixel-perfect accuracy, matching native UI components 1:1.
-            Click a platform to start editing.
+    <section id="platforms" className="page py-16 lg:py-20">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-2xl">
+          <h2 className="display text-[clamp(2.250rem,4.500vw,3.750rem)]">The same words, in every app&rsquo;s own handwriting</h2>
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+            These are the real mockups, not pictures of them. Pick one to start from it.
           </p>
         </div>
-
-        <div className="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
-          {platforms.map((platform) => (
-            <Link
-              href={`/editor?platform=${platform.id}`}
-              key={platform.name}
-              className="flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-background border border-border shadow-sm hover:shadow-card hover:-translate-y-1 hover:border-foreground/30 transition-all cursor-pointer group"
-            >
-              <span className="p-2 rounded-xl bg-secondary border border-border text-muted-foreground group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-colors">
-                {platform.icon}
-              </span>
-              <span className="font-semibold text-foreground">{platform.name}</span>
-            </Link>
-          ))}
-          <div className="flex items-center justify-center px-5 py-3.5 rounded-2xl bg-transparent border border-dashed border-muted-foreground/40 text-muted-foreground font-medium select-none">
-            + Telegram, Teams, Threads &amp; more
-          </div>
-        </div>
+        <Segmented
+          label="Phone appearance"
+          value={theme}
+          onChange={setTheme}
+          options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
+          className="w-44"
+        />
       </div>
+
+      <AppGrid type="chat" dark={theme === "dark"} />
+      <h3 className="display mt-14 text-3xl">And four kinds of post</h3>
+      <AppGrid type="post" dark={theme === "dark"} />
     </section>
+  );
+}
+
+function AppGrid({ type, dark }: { type: MockupType; dark: boolean }) {
+  return (
+    <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 [&:has(>:nth-child(4):last-child)]:md:grid-cols-4">
+      {platformsFor(type).map((app) => (
+        <AppCard key={app.id} app={app} type={type} dark={dark} />
+      ))}
+    </ul>
+  );
+}
+
+function AppCard({ app, type, dark }: { app: PlatformInfo; type: MockupType; dark: boolean }) {
+  const ref = useRef<HTMLLIElement>(null);
+  // Sixteen phones are a lot of DOM, so each one is drawn shortly before it scrolls into view
+  const near = useInView(ref, { once: true, margin: "300px" });
+
+  return (
+    <li ref={ref}>
+      <Link
+        href={`/editor?platform=${app.id}&type=${type}`}
+        aria-label={`Make a ${app.name} ${type}`}
+        className="group bubble-them flex h-[17rem] flex-col items-center overflow-hidden bg-secondary transition-colors [--bubble:1.750rem] [--scale:0.4] hover:bg-border sm:h-[23rem] sm:[--scale:0.56] lg:h-[26rem] lg:[--bubble:2.250rem] lg:[--scale:0.62] dark:hover:bg-input"
+      >
+        <span className="flex w-full items-center gap-2.5 p-3 font-semibold sm:p-4">
+          <AppIcon platform={app} className="size-8 sm:size-9" />
+          {app.name}
+          <ArrowUpRight className="ml-auto size-5 opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60" />
+        </span>
+        {near && (
+          <div inert className="pointer-events-none mt-1 transition-transform duration-500 ease-out-soft group-hover:-translate-y-2.5">
+            <PhoneScale>
+              <SkinDataProvider value={demoSkin(app.id, dark)}>
+                <Phone type={type} />
+              </SkinDataProvider>
+            </PhoneScale>
+          </div>
+        )}
+      </Link>
+    </li>
   );
 }

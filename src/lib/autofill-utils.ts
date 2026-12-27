@@ -1,5 +1,4 @@
-
-import { faker } from '@faker-js/faker';
+import { clock } from '@/lib/utils';
 import { Contact, Message, PostConfig } from '@/store/useChatStore';
 
 // Authentic chat messages for realistic autofill
@@ -26,64 +25,59 @@ const chatMessages = [
     "See you soon 👋"
 ];
 
-// Authentic social media captions
-const postCaptions = [
-    "Just another day in paradise! 🌴 #vacation #vibes",
-    "Coffee first, schemes later. ☕️",
-    "So grateful for this amazing team! 🙌",
-    "New project coming soon... stay tuned! 👀",
-    "Weekend mood enabled.",
-    "Can't believe it's already Friday!",
-    "Throwback to this amazing trip.",
-    "Work hard, play hard.",
-    "Minimalist vibes today.",
-    "Life is better when you're laughing.",
-    "Nature is healing 🌿",
-    "Just posted a new update! Link in bio.",
-    "Monday blues...",
-    "Golden hour ✨"
+// Captions with a picture that fits them. Everything is served from /public, so exports never wait on another site.
+const posts: Pick<PostConfig, 'text' | 'image'>[] = [
+    { text: "Just another day in paradise! 🌴 #vacation #vibes", image: "/demo/sunset.svg" },
+    { text: "Golden hour ✨", image: "/demo/sunset.svg" },
+    { text: "Throwback to this amazing trip.", image: "/demo/sunset.svg" },
+    { text: "Coffee first, schemes later. ☕️", image: "/demo/coffee.svg" },
+    { text: "Monday blues...", image: "/demo/coffee.svg" },
+    { text: "The cat has learned to order his own dinner. He tips 0%.", image: "/demo/dinner.svg" },
+    { text: "So grateful for this amazing team! 🙌", image: null },
+    { text: "New project coming soon... stay tuned! 👀", image: null },
+    { text: "Can't believe it's already Friday!", image: null },
+    { text: "Life is better when you're laughing.", image: null },
 ];
 
-export const generateRandomContact = (): Partial<Contact> => {
-    const firstName = faker.person.firstName();
-    const lastName = faker.person.lastName();
-    return {
-        name: `${firstName} ${lastName}`,
-        status: faker.helpers.arrayElement(['Online', 'Busy', 'At the gym', 'Sleeping', 'Urgent calls only', 'In a meeting']),
-        avatar: faker.image.avatar(),
-    };
-};
+const people: Pick<Contact, 'name' | 'avatar'>[] = [
+    { name: "Marcus Bell", avatar: "/demo/person-1.svg" },
+    { name: "Clara Lindqvist", avatar: "/demo/person-2.svg" },
+    { name: "Inés Navarro", avatar: "/demo/person-3.svg" },
+    { name: "Tom Hartley", avatar: "/demo/person-4.svg" },
+    { name: "Priya Raman", avatar: null },
+    { name: "Yusuf Demir", avatar: null },
+];
+
+const between = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = <T,>(items: T[]) => items[between(0, items.length - 1)];
+
+export const generateRandomContact = (): Partial<Contact> => ({
+    ...pick(people),
+    status: pick(['Online', 'Busy', 'At the gym', 'Sleeping', 'Urgent calls only', 'In a meeting']),
+});
 
 export const generateRandomMessages = (count: number = 5): Message[] => {
-    const messages: Message[] = [];
-    const currentTime = new Date();
+    const lines = [...chatMessages];
+    const time = new Date();
     // Go back some time to start the conversation
-    currentTime.setMinutes(currentTime.getMinutes() - (count * 2));
+    time.setMinutes(time.getMinutes() - count * 3);
 
-    for (let i = 0; i < count; i++) {
-        // Advance time by 1-5 minutes for next message
-        currentTime.setMinutes(currentTime.getMinutes() + faker.number.int({ min: 1, max: 5 }));
-
-        const isMe = faker.datatype.boolean(); // 50/50 chance
-
-        messages.push({
-            id: faker.string.uuid(),
-            text: faker.helpers.arrayElement(chatMessages),
-            sender: isMe ? 'me' : 'them',
-            time: currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    return Array.from({ length: count }, () => {
+        time.setMinutes(time.getMinutes() + between(1, 3));
+        return {
+            id: crypto.randomUUID(),
+            // Taken out of the list, so nobody says the same thing twice
+            text: lines.splice(between(0, lines.length - 1), 1)[0],
+            sender: Math.random() < 0.5 ? 'me' : 'them',
+            time: clock(time),
             status: 'read',
-        });
-    }
-
-    return messages;
+        };
+    });
 };
 
-export const generateRandomPost = (): Partial<PostConfig> => {
-    return {
-        text: faker.helpers.arrayElement(postCaptions),
-        likes: faker.helpers.replaceSymbols('##.#K'),
-        comments: faker.helpers.replaceSymbols('#.###'),
-        shares: faker.helpers.replaceSymbols('###'),
-        image: Math.random() > 0.3 ? faker.image.urlLoremFlickr({ category: 'nature' }) : null,
-    };
-}
+export const generateRandomPost = (): Partial<PostConfig> => ({
+    ...pick(posts),
+    likes: `${between(1, 98)}.${between(1, 9)}K`,
+    comments: between(120, 2400).toLocaleString('en-US'),
+    shares: String(between(12, 900)),
+});
