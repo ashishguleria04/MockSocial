@@ -64,13 +64,8 @@ export const TeamsSkin = () => {
                     <span>{msg.time}</span>
                   </div>
                 )}
-<<<<<<< HEAD
-                <div className="relative max-w-full rounded-[8px] px-[11px] py-[7px]" style={bubble(isMe ? meColor : themColor)}>
-                  {quoted && <Quote message={quoted} accent="#7f85f5" className="rounded-[4px]" />}
-=======
-                <div className="relative rounded-[8px] px-[11px] py-[7px]" style={bubble(theme, msg.sender)}>
+                <div className="relative max-w-full rounded-[8px] px-[11px] py-[7px]" style={bubble(theme, msg.sender)}>
                   {quoted && <Quote message={quoted} accent={theme[msg.sender].custom ? "currentColor" : theme.accent} className="rounded-[4px]" />}
->>>>>>> 956e474 (feat(skins): draw every chat with the custom theme)
                   {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[240px] rounded-[4px]" />}
                   {msg.text && <span className="whitespace-pre-wrap break-words">{msg.text}</span>}
                   <Reactions message={msg} className={cn("absolute -bottom-[16px] right-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.18)]", isDarkMode ? "bg-[#3d3d3d]" : "bg-white")} />
