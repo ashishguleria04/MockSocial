@@ -13,7 +13,7 @@
 * **Tailwind CSS v4 Engine**: Faster styling with the latest engine, providing cleaner utility classes and smaller bundle sizes.
 * **Gemini 2.0 Flash Integration**: A powerful AI conversation generator. Describe a scenario in natural language, and the AI generates an entire realistic conversation with platform-aware tone, natural flow, and authentic timestamps.
 * **Database-Free URL Sharing**: Instantly share your creations. The entire state of the mockup is compressed directly into a unique URL string, requiring no backend or database.
-* **Native GIF Export**: Create fluid `.gif` sequences natively in the browser to showcase scrolling interactions and proof-of-work arrays.
+* **Native GIF Export**: Turn a chat into a `.gif` in the browser that plays the conversation one message at a time.
 * **Local Saves**: Snapshot and restore mockups instantly using local storage, allowing you to build an internal gallery of templates with zero backend dependencies.
 * **Zustand 5 Architecture**: Upgraded, modular state management using sliced stores for better scalability and maintainability.
 
@@ -22,10 +22,10 @@
 ### Premium Aesthetics
 * **Realistic Architecture**: A pixel-perfect smartphone chassis complete with a Dynamic Island, physical hardware buttons, and lifelike shadow rendering.
 * **Fluid Interactions**: Powered by Framer Motion, delivering an interface where every interaction, transition, and scale effect feels alive and responsive.
-* **Visual Depth**: Enhanced by dynamic background gradients, light/dark modes, and subtle glassmorphism effects for a premium SaaS feel.
+* **Light and Dark**: The site and the phone each have their own theme, so you can design a dark chat on a light page or keep the two in step.
 
 ### Comprehensive Mockup Tools
-* **Broad Platform Support**: Fully implemented, authentic skins for WhatsApp, iMessage, Signal, Slack, Discord, Telegram, Messenger, Instagram, Teams, and X.
+* **Broad Platform Support**: Fully implemented, authentic skins for WhatsApp, iMessage, Signal, Slack, Discord, Telegram, Messenger, Instagram, Teams, X, Snapchat, and TikTok, plus posts for Instagram, X, LinkedIn, and Threads.
 * **Live Visual Editor**: Real-time control over the entire phone status bar (time, battery percentage, WiFi, cellular signal), dynamic message drag-and-drop, and custom avatar/wallpaper uploads.
 * **Advanced Contexts**: Assign reply-to quotes, link previews, and interactive reaction pills to individual message bubbles for deep conversational realism.
 * **Smart Autofill**: Instantly populate your mockup with realistic, coherent English data (messages, profiles, usernames, and posts) using a single click.
@@ -52,23 +52,22 @@
 ```mermaid
 graph TD
     %% Application Layer
-    Sidebar["Sidebar\n(User Controls)\n- Platform Select\n- Message Editor\n- Contact Config\n- Appearance"]
-    Zustand["Zustand Store\n\nApp Slice:\n- platform\n- theme\n- mockup\n\nChat Slice:\n- messages\n- contact\n- postConfig"]
+    Panels["Editor panels\n(User Controls)\n- App Dock\n- Content\n- Design\n- Library"]
+    Zustand["Zustand Store\n\nApp Slice:\n- platform\n- theme\n- mockup\n\nChat Slice:\n- messages\n- contact\n\nPost Slice:\n- postConfig"]
 
-    Sidebar --> Zustand
+    Panels --> Zustand
 
-    %% ChatCanvas
-    subgraph ChatCanvas["ChatCanvas"]
-        subgraph PhoneFrame["Phone Frame Container"]
+    %% Stage
+    subgraph Stage["Stage"]
+        subgraph Phone["Phone"]
             StatusBar["Status Bar"]
-            subgraph SkinRenderer["Dynamic Skin Renderer"]
+            subgraph SkinRenderer["Skin, loaded on demand"]
                 Skin["SignalSkin / WhatsAppSkin / ...\n(Platform-specific UI components)"]
             end
         end
     end
 
-    Sidebar --> ChatCanvas
-    Zustand --> ChatCanvas
+    Zustand -->|useSkin| Stage
 ```
 
 ## Project Structure
@@ -79,23 +78,15 @@ The codebase is organized to effectively process, render, and manage state for m
 src/
 ├── app/                  # Next.js App Router pages
 │   ├── layout.tsx        # Root layout with context providers
-│   └── page.tsx          # Main application entry point
+│   ├── page.tsx          # Home page
+│   └── editor/page.tsx   # The editor
 ├── components/           # React components
-│   ├── canvas/           # Rendering engine for the phone
-│   │   ├── ChatCanvas.tsx     # Main phone frame wrapper
-│   │   ├── StatusBar.tsx      # Dynamic phone status bar
-│   │   └── watermark-overlay.tsx
-│   ├── shared/           # Reusable UI elements and modals
-│   │   ├── ai-chat-dialog.tsx # AI generation interface
-│   │   └── icons.tsx          # SVG definitions
-│   ├── sidebar/          # User configuration interface
-│   │   ├── Sidebar.tsx        # Main controls
-│   │   └── SavedMockupsPanel.tsx # Save and restore UI
-│   ├── skins/            # Platform-specific UI implementations
-│   │   ├── WhatsAppSkin.tsx
-│   │   ├── DiscordSkin.tsx
-│   │   └── ... 
-│   └── ui/               # Shadcn/UI primitive components
+│   ├── editor/           # The editor: dock, panels, stage, export
+│   ├── phone/            # The device: frame, status bar, keyboard, skin data
+│   ├── skins/            # One file per app, plus shared parts in kit.tsx
+│   ├── landing/          # Sections of the home page
+│   ├── shared/           # Dialogs, icons, brand and toasts
+│   └── ui/               # Buttons, inputs, controls and dialog
 ├── store/                # Zustand State Management
 │   ├── slices/           # Modular data slices
 │   │   ├── createAppSlice.ts  # Global theme and platform state
