@@ -1,4 +1,5 @@
 import { StateCreator } from 'zustand';
+import { type CustomTheme, DEFAULT_THEME } from '@/lib/theme';
 import {
   Contact,
   Message,
@@ -22,6 +23,8 @@ export interface SavedMockup {
   isDarkMode: boolean;
   wallpaper: string | null;
   phoneStyle: PhoneStyle;
+  /** Missing in mockups saved before custom themes */
+  customTheme?: CustomTheme;
 }
 
 // The slice only needs read access to the rest of the store when saving,
@@ -53,6 +56,7 @@ export const createSavedMockupsSlice: StateCreator<any, [], [], SavedMockupsSlic
         isDarkMode: state.isDarkMode as boolean,
         wallpaper: state.wallpaper as string | null,
         phoneStyle: state.phoneStyle as PhoneStyle,
+        customTheme: state.customTheme as CustomTheme,
       };
       set((s: SavedMockupsSlice) => ({ savedMockups: [snapshot, ...s.savedMockups] }));
     },
@@ -71,6 +75,7 @@ export const createSavedMockupsSlice: StateCreator<any, [], [], SavedMockupsSlic
         isDarkMode: snap.isDarkMode,
         wallpaper: snap.wallpaper,
         phoneStyle: snap.phoneStyle,
+        customTheme: snap.customTheme ?? DEFAULT_THEME,
       });
     },
 

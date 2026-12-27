@@ -5,6 +5,8 @@ import { createChatSlice, ChatSlice } from './slices/createChatSlice';
 import { createPostSlice, PostSlice } from './slices/createPostSlice';
 import { createSavedMockupsSlice, SavedMockupsSlice } from './slices/createSavedMockupsSlice';
 import { generateRandomContact, generateRandomMessages, generateRandomPost } from '@/lib/autofill-utils';
+import { getPlatformColors } from '@/lib/platform-colors';
+import { DEFAULT_THEME } from '@/lib/theme';
 
 export type Platform = 'signal' | 'imessage' | 'whatsapp' | 'discord' | 'instagram' | 'messenger' | 'telegram' | 'twitter' | 'slack' | 'teams' | 'x' | 'snapchat' | 'tiktok' | 'linkedin' | 'threads';
 export type Sender = 'me' | 'them';
@@ -104,7 +106,7 @@ export const useChatStore = create<ChatState>()(
     },
     {
       name: 'chat-mockup-storage',
-      version: 2, // Bumped: added savedMockups
+      version: 3, // Bumped: customTheme replaced the custom bubble colors
       migrate: (persistedState: unknown, version: number) => {
         const state = persistedState as Record<string, unknown>;
         if (version === 0) {
@@ -114,6 +116,17 @@ export const useChatStore = create<ChatState>()(
         if (version < 2) {
           // Seed empty savedMockups array for users upgrading from v1
           state.savedMockups = [];
+        }
+        if (version < 3) {
+          // The old colors were always set as a pair, so one that matches the app's own was not a choice
+          const native = getPlatformColors(state.platform as Platform, Boolean(state.isDarkMode));
+          const chosen = (color: unknown, own: string) => (state.useCustomColors && color !== own ? color : null);
+          state.customTheme = {
+            ...DEFAULT_THEME,
+            enabled: Boolean(state.useCustomColors),
+            sentBubbleColor: chosen(state.meBubbleColor, native.me),
+            receivedBubbleColor: chosen(state.themBubbleColor, native.them),
+          };
         }
         return state as unknown as ChatState;
       },
@@ -130,9 +143,7 @@ export const useChatStore = create<ChatState>()(
         phoneStyle: state.phoneStyle,
         exportQuality: state.exportQuality,
         savedMockups: state.savedMockups,
-        useCustomColors: state.useCustomColors,
-        meBubbleColor: state.meBubbleColor,
-        themBubbleColor: state.themBubbleColor,
+        customTheme: state.customTheme,
       }),
     }
   )

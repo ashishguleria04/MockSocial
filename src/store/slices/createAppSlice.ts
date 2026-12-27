@@ -1,7 +1,7 @@
 import { StateCreator } from 'zustand';
 import { Platform, MockupType, StatusBarConfig, ChatState } from '../useChatStore';
-import { getPlatformColors } from '@/lib/platform-colors';
 import { getPlatform, platformsFor } from '@/lib/platforms';
+import { type CustomTheme, DEFAULT_THEME } from '@/lib/theme';
 
 export type EditorTab = 'content' | 'design' | 'library';
 
@@ -34,6 +34,10 @@ export interface AppSlice {
   /** Keep the phone's light/dark mode in step with the editor theme */
   syncTheme: boolean;
   setSyncTheme: (sync: boolean) => void;
+  customTheme: CustomTheme;
+  setCustomTheme: (updates: Partial<CustomTheme>) => void;
+  /** Goes back to the app's own look, leaving the theme switched on or off */
+  resetCustomTheme: () => void;
 }
 
 export const createAppSlice: StateCreator<ChatState, [], [], AppSlice> = (set, get) => ({
@@ -55,6 +59,7 @@ export const createAppSlice: StateCreator<ChatState, [], [], AppSlice> = (set, g
   editorTab: 'content',
   liveTime: false,
   syncTheme: false,
+  customTheme: DEFAULT_THEME,
 
   setMockupType: (type) => {
     set({ mockupType: type });
@@ -68,28 +73,10 @@ export const createAppSlice: StateCreator<ChatState, [], [], AppSlice> = (set, g
     const types = getPlatform(platform)?.types ?? [];
     const { mockupType } = get();
     set({ platform, mockupType: types.length && !types.includes(mockupType) ? types[0] : mockupType });
-
-    // Update bubble colors according to new platform if custom colors are enabled
-    const state = get();
-    if (state.useCustomColors) {
-      const colors = getPlatformColors(platform, state.isDarkMode);
-      state.setMeBubbleColor(colors.me);
-      state.setThemBubbleColor(colors.them);
-    }
   },
   updateStatusBar: (updates) =>
     set((state) => ({ statusBar: { ...state.statusBar, ...updates } })),
-  toggleDarkMode: (isDark) => {
-    set({ isDarkMode: isDark });
-    
-    // Update colors if dark mode changes
-    const state = get();
-    if (state.useCustomColors) {
-      const colors = getPlatformColors(state.platform, isDark);
-      state.setMeBubbleColor(colors.me);
-      state.setThemBubbleColor(colors.them);
-    }
-  },
+  toggleDarkMode: (isDark) => set({ isDarkMode: isDark }),
   toggleWatermark: (show) => set({ showWatermark: show }),
   setWallpaper: (url) => set({ wallpaper: url }),
   toggleKeyboard: (show) => set({ showKeyboard: show }),
@@ -98,5 +85,7 @@ export const createAppSlice: StateCreator<ChatState, [], [], AppSlice> = (set, g
   setEditorTab: (tab) => set({ editorTab: tab }),
   setLiveTime: (live) => set({ liveTime: live }),
   setSyncTheme: (sync) => set({ syncTheme: sync }),
+  setCustomTheme: (updates) => set((state) => ({ customTheme: { ...state.customTheme, ...updates } })),
+  resetCustomTheme: () => set((state) => ({ customTheme: { ...DEFAULT_THEME, enabled: state.customTheme.enabled } })),
 });
 

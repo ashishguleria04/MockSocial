@@ -4,9 +4,6 @@ import { Contact, Message } from '../useChatStore';
 export interface ChatSlice {
     contact: Contact;
     messages: Message[];
-    useCustomColors: boolean;
-    meBubbleColor: string | null;
-    themBubbleColor: string | null;
     isTyping: boolean;
 
     updateContact: (contact: Partial<Contact>) => void;
@@ -17,9 +14,6 @@ export interface ChatSlice {
     /** Puts copies right after the last of these messages, and gives back the copies' ids. */
     duplicateMessages: (ids: string[]) => string[];
     reorderMessages: (fromIndex: number, toIndex: number) => void;
-    setUseCustomColors: (use: boolean) => void;
-    setMeBubbleColor: (color: string | null) => void;
-    setThemBubbleColor: (color: string | null) => void;
     setIsTyping: (isTyping: boolean) => void;
 }
 
@@ -29,9 +23,6 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => ({
         status: 'Online',
         avatar: null,
     },
-    useCustomColors: false,
-    meBubbleColor: null,
-    themBubbleColor: null,
     isTyping: false,
     messages: [
         {
@@ -98,8 +89,5 @@ export const createChatSlice: StateCreator<ChatSlice> = (set, get) => ({
             newMessages.splice(toIndex, 0, movedMessage);
             return { messages: newMessages };
         }),
-    setUseCustomColors: (use) => set({ useCustomColors: use }),
-    setMeBubbleColor: (color) => set({ meBubbleColor: color }),
-    setThemBubbleColor: (color) => set({ themBubbleColor: color }),
     setIsTyping: (isTyping) => set({ isTyping }),
 });

@@ -4,7 +4,7 @@ import { type ChatState, useChatStore } from "./useChatStore";
 /** What undo and redo cover: everything that changes how the mockup looks, but not saved mockups or panels. */
 const TRACKED = [
   "mockupType", "platform", "contact", "messages", "postConfig", "statusBar", "isDarkMode", "wallpaper", "phoneStyle",
-  "showWatermark", "showKeyboard", "isTyping", "useCustomColors", "meBubbleColor", "themBubbleColor",
+  "showWatermark", "showKeyboard", "isTyping", "customTheme",
 ] as const satisfies readonly (keyof ChatState)[];
 
 type Snapshot = Pick<ChatState, (typeof TRACKED)[number]>;
