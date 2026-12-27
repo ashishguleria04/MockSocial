@@ -350,11 +350,7 @@ function PostContent() {
             <Textarea id="post-text" value={post.text} placeholder="What does the post say?" onChange={(e) => updatePost({ text: e.target.value })} className="min-h-28" />
           </Field>
           <Field label="Image">
-            {post.image && (
-              // eslint-disable-next-line @next/next/no-img-element -- a data URL or any host
-              <img src={post.image} alt="" className="max-h-40 w-full rounded-xl object-cover" />
-            )}
-            <ImagePicker value={post.image} onChange={(image) => updatePost({ image })} label="post image" />
+            <ImagePicker dropArea value={post.image} onChange={(image) => updatePost({ image })} label="post image" />
           </Field>
           <div className="grid grid-cols-3 gap-2">
             {COUNTS.map(([key, label]) => (
