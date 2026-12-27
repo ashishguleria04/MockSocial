@@ -1,10 +1,11 @@
 
 import LZString from 'lz-string';
 import { ChatState, Platform, MockupType, Message, Contact, PostConfig, StatusBarConfig, Sender, MessageStatus } from '@/store/useChatStore';
+import { DEFAULT_THEME, isValidTheme } from './theme';
 
 // Define what part of the state we want to share
 export type ShareableState = Pick<ChatState,
-    'mockupType' | 'platform' | 'contact' | 'messages' | 'statusBar' | 'postConfig' | 'isDarkMode'
+    'mockupType' | 'platform' | 'contact' | 'messages' | 'statusBar' | 'postConfig' | 'isDarkMode' | 'customTheme'
 >;
 
 // Validate sender type
@@ -81,7 +82,7 @@ const isValidPostConfig = (config: unknown): config is PostConfig => {
 };
 
 // Validate decoded state structure
-const isValidShareableState = (data: unknown): data is ShareableState => {
+const isValidShareableState = (data: unknown): data is Omit<ShareableState, 'customTheme'> & { customTheme?: unknown } => {
     if (typeof data !== 'object' || data === null) return false;
     const d = data as Record<string, unknown>;
     return (
@@ -96,24 +97,25 @@ const isValidShareableState = (data: unknown): data is ShareableState => {
     );
 };
 
-export const encodeState = (state: ChatState): string => {
-    const shareableData: ShareableState = {
-        mockupType: state.mockupType,
-        platform: state.platform,
-        contact: state.contact,
-        messages: state.messages,
-        statusBar: state.statusBar,
-        postConfig: state.postConfig,
-        isDarkMode: state.isDarkMode,
-    };
+const shareable = (state: ShareableState): ShareableState => ({
+    mockupType: state.mockupType,
+    platform: state.platform,
+    contact: state.contact,
+    messages: state.messages,
+    statusBar: state.statusBar,
+    postConfig: state.postConfig,
+    isDarkMode: state.isDarkMode,
+    customTheme: state.customTheme,
+});
 
+export const encodeState = (state: ShareableState): string => {
     // Safety check: if an image is too large (base64), we might want to strip it
     // For now we'll naively compress everything.
-    const json = JSON.stringify(shareableData);
+    const json = JSON.stringify(shareable(state));
     return LZString.compressToEncodedURIComponent(json);
 };
 
-export const decodeState = (encoded: string): Partial<ChatState> | null => {
+export const decodeState = (encoded: string): ShareableState | null => {
     try {
         const json = LZString.decompressFromEncodedURIComponent(encoded);
         if (!json) {
@@ -128,7 +130,9 @@ export const decodeState = (encoded: string): Partial<ChatState> | null => {
             return null;
         }
         
-        return parsed;
+        // Only the known parts, so that a link cannot change anything else, like saved mockups.
+        // Links from before custom themes have none.
+        return shareable({ ...parsed, customTheme: isValidTheme(parsed.customTheme) ? parsed.customTheme : DEFAULT_THEME });
     } catch (e) {
         console.error('Failed to decode state', e);
         return null;
