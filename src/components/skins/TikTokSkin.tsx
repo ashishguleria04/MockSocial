@@ -61,7 +61,7 @@ export const TikTokSkin = () => {
                 {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[260px] rounded-[12px]" />}
                 {(msg.text || quoted) && (
                   <div
-                    className={cn("w-fit rounded-[14px] px-[13px] py-[9px]", isMe && "ml-auto")}
+                    className={cn("w-fit max-w-full rounded-[14px] px-[13px] py-[9px]", isMe && "ml-auto")}
                     style={{
                       ...bubble(isMe ? meColor : themColor),
                       borderBottomRightRadius: isMe && last ? 4 : undefined,

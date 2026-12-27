@@ -64,7 +64,7 @@ export const TeamsSkin = () => {
                     <span>{msg.time}</span>
                   </div>
                 )}
-                <div className="relative rounded-[8px] px-[11px] py-[7px]" style={bubble(isMe ? meColor : themColor)}>
+                <div className="relative max-w-full rounded-[8px] px-[11px] py-[7px]" style={bubble(isMe ? meColor : themColor)}>
                   {quoted && <Quote message={quoted} accent="#7f85f5" className="rounded-[4px]" />}
                   {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[240px] rounded-[4px]" />}
                   {msg.text && <span className="whitespace-pre-wrap break-words">{msg.text}</span>}

@@ -54,7 +54,7 @@ export const IMessageSkin = () => {
               className={cn("flex flex-col", isMe ? "items-end" : "items-start", last ? "mb-[8px]" : "mb-[2px]", msg.reactions?.length && "mt-[18px]")}
             >
               {quoted && (
-                <div className={cn("mb-[3px] max-w-[65%] truncate rounded-[16px] border px-[12px] py-[5px] text-[14px] leading-[18px] opacity-60", isDarkMode ? "border-white/30" : "border-black/20")}>
+                <div className={cn(msg.reactions?.length ? "mb-[20px]" : "mb-[3px]", "max-w-[65%] truncate rounded-[16px] border px-[12px] py-[5px] text-[14px] leading-[18px] opacity-60", isDarkMode ? "border-white/30" : "border-black/20")}>
                   {quoted.text || "Photo"}
                 </div>
               )}
