@@ -22,6 +22,30 @@ export const getPlatformColors = (platform: Platform, isDarkMode = false): Pair 
   return isDarkMode ? pair.dark : pair.light;
 };
 
+/** The color of buttons and links, for light and dark */
+const ACCENTS: Partial<Record<Platform, [string, string]>> = {
+  whatsapp: ["#1daa61", "#1daa61"],
+  messenger: ["#0a7cff", "#0a7cff"],
+  signal: ["#2c6bed", "#2c6bed"],
+  telegram: ["#037ee5", "#3e88f7"],
+  teams: ["#5b5fc7", "#a6a7dc"],
+  imessage: ["#007aff", "#007aff"],
+  instagram: ["#3797f0", "#3797f0"],
+  x: ["#1d9bf0", "#1d9bf0"],
+  tiktok: ["#fe2c55", "#fe2c55"],
+  snapchat: ["#0eadff", "#0eadff"],
+  slack: ["#007a5a", "#007a5a"],
+  discord: ["#5865f2", "#5865f2"],
+};
+
+export const getAccent = (platform: Platform, isDarkMode = false): string =>
+  (ACCENTS[platform] ?? ACCENTS.x!)[isDarkMode ? 1 : 0];
+
+/** How round each app's bubbles are, in px. Apps without round bubbles are left out. */
+export const BUBBLE_RADIUS: Partial<Record<Platform, number>> = {
+  whatsapp: 15, messenger: 19, signal: 18, telegram: 16, teams: 8, imessage: 18, instagram: 20, x: 22, tiktok: 14,
+};
+
 /** Slack and Discord have no bubbles to color. */
 export const hasBubbles = (platform: Platform) => platform !== "slack" && platform !== "discord";
 
