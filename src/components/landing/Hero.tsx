@@ -1,153 +1,159 @@
 "use client";
 
+import { useInView, useReducedMotion } from "framer-motion";
+import { ArrowRight, Pencil } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Sparkles, MessageCircle, Bot, Star, Github } from "lucide-react";
-import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useUndoable } from "@/components/editor/use-undo";
+import { Phone } from "@/components/phone/Phone";
+import { PhoneScale } from "@/components/phone/PhoneScale";
+import { SkinDataProvider } from "@/components/phone/skin-data";
+import { AppIcon } from "@/components/shared/brand";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DEMO_CONTACT, DEMO_MESSAGES, demoSkin } from "@/lib/demo";
+import { getPlatform, platformsFor } from "@/lib/platforms";
+import { clock, cn } from "@/lib/utils";
+import { type Message, type Platform, useChatStore } from "@/store/useChatStore";
+
+const APPS = platformsFor("chat");
+const REPLIES = ["the cat says hi", "screenshotting this", "he's reading over my shoulder"];
 
 export function Hero() {
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15, delayChildren: 0.1 }
-    }
+  return (
+    <section className="page grid grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-12 pb-20 pt-8 lg:min-h-[calc(100svh-4.500rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:pb-16 lg:pt-6">
+      <div>
+        <h1 className="display text-[clamp(3rem,6.300vw,5.750rem)]">Write one chat. See it in twelve&nbsp;apps.</h1>
+        <p className="mt-6 max-w-[30rem] text-lg leading-relaxed text-muted-foreground lg:text-xl lg:leading-relaxed">
+          MockSocial makes chat and post mockups that look like the real app. Type the conversation, pick the app, and
+          save a sharp PNG or a GIF.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/editor" className={buttonVariants({ size: "lg" })}>
+            Open the editor <ArrowRight />
+          </Link>
+          <a href="#platforms" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+            See all the apps
+          </a>
+        </div>
+        <p className="mt-6 text-sm text-muted-foreground">Free and open source. No account needed.</p>
+      </div>
+      <LivePhone />
+    </section>
+  );
+}
+
+/** Plays the demo chat, then tours the apps, until the visitor takes over. */
+function LivePhone() {
+  const root = useRef<HTMLDivElement>(null);
+  const inView = useInView(root);
+  const reducedMotion = useReducedMotion();
+  const router = useRouter();
+  const undoable = useUndoable();
+
+  const [platform, setPlatform] = useState<Platform>("whatsapp");
+  const [played, setPlayed] = useState(2);
+  const [taken, setTaken] = useState(false);
+  const [extra, setExtra] = useState<Message[]>([]);
+
+  const playing = !taken && !reducedMotion;
+  const nextLine = playing ? DEMO_MESSAGES[played] : undefined;
+  const messages = [...(playing ? DEMO_MESSAGES.slice(0, played) : DEMO_MESSAGES), ...extra];
+  const awaitingReply = extra.at(-1)?.sender === "me";
+
+  useEffect(() => {
+    if (!playing || !inView) return;
+    const timer = setTimeout(
+      () => {
+        if (nextLine) return setPlayed(played + 1);
+        const index = APPS.findIndex((app) => app.id === platform);
+        setPlatform(APPS[(index + 1) % APPS.length].id);
+      },
+      nextLine ? 1300 : 2600,
+    );
+    return () => clearTimeout(timer);
+  }, [playing, inView, nextLine, played, platform]);
+
+  const say = (message: Omit<Message, "id">) => {
+    setTaken(true);
+    setExtra((prev) => [...prev, { ...message, id: crypto.randomUUID() }]);
   };
 
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } }
+  useEffect(() => {
+    if (!awaitingReply) return;
+    const timer = setTimeout(() => {
+      const text = REPLIES[Math.floor(extra.length / 2) % REPLIES.length];
+      say({ text, sender: "them", time: clock(), status: "read" });
+    }, 1600);
+    return () => clearTimeout(timer);
+  }, [awaitingReply, extra.length]);
+
+  const openInEditor = () => {
+    undoable("Your last mockup was replaced", () =>
+      useChatStore.getState().importState({
+        mockupType: "chat",
+        platform,
+        contact: DEMO_CONTACT,
+        // The whole chat, even if the demo is still playing it
+        messages: [...DEMO_MESSAGES, ...extra],
+      }),
+    );
+    router.push("/editor");
   };
 
   return (
-    <section className="relative pt-32 pb-20 md:pt-44 md:pb-28 overflow-hidden">
-      <div className="container mx-auto px-4 relative z-10">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="max-w-4xl mx-auto text-center"
-        >
-          <motion.div variants={item}>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border bg-background/60 backdrop-blur-md text-foreground mb-8 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="text-xs font-semibold tracking-wide uppercase">AI-powered · 14 platforms · Free</span>
-            </div>
-          </motion.div>
-
-          <motion.h1 variants={item} className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-[1.05] text-foreground">
-            Chat mockups that <br className="hidden md:block" />
-            <span className="text-gradient">look real.</span>
-          </motion.h1>
-
-          <motion.p variants={item} className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-            Build pixel-perfect conversations for WhatsApp, iMessage, Discord, X and ten more platforms.
-            Generate them with AI, share them as a URL, export them in high resolution.
-          </motion.p>
-
-          <motion.div variants={item} className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/editor"
-              className="w-full sm:w-auto inline-flex h-14 items-center justify-center gap-2 rounded-full bg-foreground px-8 text-base font-bold text-background shadow-medium hover:opacity-90 transition-all hover:scale-[1.03] active:scale-95"
-            >
-              Start creating — it&apos;s free
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-            <a
-              href="#platforms"
-              className="w-full sm:w-auto inline-flex h-14 items-center justify-center rounded-full border border-border bg-background/60 backdrop-blur-md px-8 text-base font-bold text-foreground shadow-sm hover:bg-secondary transition-all"
-            >
-              Explore platforms
-            </a>
-          </motion.div>
-
-          <motion.div variants={item} className="mt-6 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-            <a
-              href="https://github.com/ashishguleria04/MockSocial"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-            >
-              <Star className="w-3.5 h-3.5 fill-current" />
-              <span className="font-medium">50+ stars on GitHub</span>
-            </a>
-            <span className="text-border">·</span>
-            <a
-              href="https://github.com/ashishguleria04/MockSocial/blob/main/CONTRIBUTING.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>Open to contributions</span>
-            </a>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.5, type: "spring", stiffness: 200, damping: 30 }}
-          className="mt-20 relative max-w-5xl mx-auto"
-        >
-          <div className="relative rounded-2xl md:rounded-4xl border border-border bg-background shadow-[0_24px_80px_-24px_rgba(0,0,0,0.25)] dark:shadow-[0_24px_80px_-24px_rgba(0,0,0,0.8)] overflow-hidden">
-            {/* Browser/Window Chrome */}
-            <div className="h-12 border-b border-border flex items-center px-4 bg-secondary/60 backdrop-blur-xl">
-              <div className="flex gap-2.5">
-                <div className="w-3.5 h-3.5 rounded-full border border-border bg-background" />
-                <div className="w-3.5 h-3.5 rounded-full border border-border bg-muted-foreground/30" />
-                <div className="w-3.5 h-3.5 rounded-full border border-border bg-foreground/80" />
-              </div>
-              <div className="mx-auto flex h-6 w-1/3 items-center justify-center rounded-md bg-background border border-border text-[10px] text-muted-foreground font-mono">
-                mocksocial.com/editor
-              </div>
-              <div className="w-12.5"></div>
-            </div>
-            {/* The actual image */}
-            <div className="relative aspect-video w-full">
-              <Image
-                src="/screenshots/desktop-dark.png"
-                alt="MockSocial Editor Interface Dark"
-                fill
-                className="object-cover object-top hidden dark:block"
-                priority
-              />
-              <Image
-                src="/screenshots/desktop-light.png"
-                alt="MockSocial Editor Interface Light"
-                fill
-                className="object-cover object-top block dark:hidden"
-                priority
-              />
-            </div>
+    <div ref={root} className="relative [--scale:0.74] sm:[--scale:0.9] lg:[--scale:min(0.95,calc((100svh-8rem)/724px))]">
+      <div className="bubble-me absolute inset-x-0 inset-y-6 bg-primary [--bubble:3rem] sm:[--bubble:5rem]" />
+      <div className="relative flex flex-col items-center gap-5 pb-12 sm:flex-row sm:justify-center sm:gap-8 sm:pb-0 lg:gap-10">
+        <div className="contents sm:grid sm:gap-4">
+          <div
+            role="group"
+            aria-label="Pick an app"
+            className="no-scrollbar order-last flex max-w-full gap-2 overflow-x-auto px-6 py-1.5 sm:order-none sm:grid sm:grid-cols-2 sm:gap-3 sm:rounded-[2.250rem] sm:bg-primary-foreground/12 sm:p-3.5"
+          >
+            {APPS.map((app) => (
+              <button
+                key={app.id}
+                type="button"
+                aria-label={app.name}
+                title={app.name}
+                aria-pressed={app.id === platform}
+                onClick={() => {
+                  setTaken(true);
+                  setPlatform(app.id);
+                }}
+                className={cn(
+                  "shrink-0 rounded-[24%] p-[3px] transition-[scale,box-shadow] duration-200 ease-out-soft hover:scale-105",
+                  app.id === platform && "shadow-[0_0_0_3px_var(--primary-foreground)]",
+                )}
+              >
+                <AppIcon platform={app} className="size-12" />
+              </button>
+            ))}
           </div>
+          <Button
+            onClick={openInEditor}
+            className="order-last bg-primary-foreground text-white hover:bg-primary-foreground/85 hover:brightness-100 sm:order-none"
+          >
+            <Pencil /> Edit this chat
+          </Button>
+        </div>
 
-          {/* Floating decorative elements */}
-          <div className="hidden sm:block absolute -left-6 md:-left-12 top-1/3 animate-[float_5s_infinite_ease-in-out]">
-            <div className="bg-background/90 backdrop-blur-xl p-4 rounded-2xl shadow-card flex items-center gap-3 border border-border">
-              <div className="w-12 h-12 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground">
-                <MessageCircle className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-sm font-extrabold text-foreground">Pixel Perfect</p>
-                <p className="text-xs text-muted-foreground font-medium">Native styling</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="hidden sm:block absolute -right-6 md:-right-12 bottom-1/4 animate-[float_6s_infinite_ease-in-out_reverse]">
-            <div className="bg-background/90 backdrop-blur-xl p-4 rounded-2xl shadow-card flex items-center gap-3 border border-border">
-              <div className="w-12 h-12 rounded-full bg-foreground flex items-center justify-center text-background">
-                <Bot className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-sm font-extrabold text-foreground">Gemini AI</p>
-                <p className="text-xs text-muted-foreground font-medium">Auto-generate</p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+        <div onPointerDown={() => setTaken(true)} onFocusCapture={() => setTaken(true)}>
+          <PhoneScale className="[&_[data-message]]:animate-message-in">
+            <SkinDataProvider
+              value={{
+                ...demoSkin(platform, false, messages),
+                isTyping: awaitingReply || nextLine?.sender === "them",
+                addMessage: say,
+              }}
+            >
+              <Phone type="chat" />
+            </SkinDataProvider>
+          </PhoneScale>
+        </div>
       </div>
-    </section>
+      <p className="sr-only" aria-live="off">Showing {getPlatform(platform)?.name}</p>
+    </div>
   );
 }
