@@ -81,3 +81,44 @@ describe('Saved Mockups Slice', () => {
     expect(savedMockups[0].name.length).toBeGreaterThan(0);
   });
 });
+
+describe('Collections', () => {
+  const store = () => useChatStore.getState();
+  const inside = (id: string) => store().savedMockups.filter((m) => m.collectionId === id).map((m) => m.name);
+
+  beforeEach(() => {
+    useChatStore.setState({ savedMockups: [], collections: [] });
+    store().saveMockup('A');
+    store().saveMockup('B');
+  });
+
+  it('moves mockups in and out', () => {
+    const id = store().createCollection('  Launch ', '#ff5c2e');
+    const [b] = store().savedMockups;
+    expect(store().collections[0]).toMatchObject({ id, name: 'Launch', color: '#ff5c2e' });
+    store().assignToCollection(b.id, id);
+    expect(inside(id)).toEqual(['B']);
+    store().assignToCollection(b.id, null);
+    expect(inside(id)).toEqual([]);
+  });
+
+  it('renames a collection', () => {
+    const id = store().createCollection('Launch', '#ff5c2e');
+    store().renameCollection(id, 'Launch 2');
+    expect(store().collections[0].name).toBe('Launch 2');
+  });
+
+  it('deletes only the collection, or its mockups too', () => {
+    const [b] = store().savedMockups;
+    const first = store().createCollection('One', '#ff5c2e');
+    store().assignToCollection(b.id, first);
+    store().deleteCollection(first);
+    expect(store().collections).toEqual([]);
+    expect(store().savedMockups.map((m) => m.collectionId)).toEqual([undefined, undefined]);
+
+    const second = store().createCollection('Two', '#ff5c2e');
+    store().assignToCollection(b.id, second);
+    store().deleteCollection(second, true);
+    expect(store().savedMockups.map((m) => m.name)).toEqual(['A']);
+  });
+});

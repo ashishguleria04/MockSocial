@@ -25,6 +25,15 @@ export interface SavedMockup {
   phoneStyle: PhoneStyle;
   /** Missing in mockups saved before custom themes */
   customTheme?: CustomTheme;
+  /** Missing when the mockup is in no collection */
+  collectionId?: string;
+}
+
+export interface MockupCollection {
+  id: string;
+  name: string;
+  color: string;
+  createdAt: number; // unix ms
 }
 
 // The slice only needs read access to the rest of the store when saving,
@@ -34,6 +43,14 @@ export interface SavedMockupsSlice {
   saveMockup: (name: string) => void;
   loadMockup: (id: string) => void;
   deleteMockup: (id: string) => void;
+
+  collections: MockupCollection[];
+  /** Gives back the new collection's id. */
+  createCollection: (name: string, color: string) => string;
+  renameCollection: (id: string, name: string) => void;
+  /** Keeps the mockups in it unless told to delete them too. */
+  deleteCollection: (id: string, deleteMockups?: boolean) => void;
+  assignToCollection: (mockupId: string, collectionId: string | null) => void;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -81,5 +98,32 @@ export const createSavedMockupsSlice: StateCreator<any, [], [], SavedMockupsSlic
 
     deleteMockup: (id: string) => {
       set((s: SavedMockupsSlice) => ({ savedMockups: s.savedMockups.filter((m) => m.id !== id) }));
+    },
+
+    collections: [],
+
+    createCollection: (name: string, color: string) => {
+      const collection: MockupCollection = { id: crypto.randomUUID(), name: name.trim() || 'New collection', color, createdAt: Date.now() };
+      set((s: SavedMockupsSlice) => ({ collections: [...s.collections, collection] }));
+      return collection.id;
+    },
+
+    renameCollection: (id: string, name: string) => {
+      set((s: SavedMockupsSlice) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, name } : c)) }));
+    },
+
+    deleteCollection: (id: string, deleteMockups = false) => {
+      set((s: SavedMockupsSlice) => ({
+        collections: s.collections.filter((c) => c.id !== id),
+        savedMockups: deleteMockups
+          ? s.savedMockups.filter((m) => m.collectionId !== id)
+          : s.savedMockups.map((m) => (m.collectionId === id ? { ...m, collectionId: undefined } : m)),
+      }));
+    },
+
+    assignToCollection: (mockupId: string, collectionId: string | null) => {
+      set((s: SavedMockupsSlice) => ({
+        savedMockups: s.savedMockups.map((m) => (m.id === mockupId ? { ...m, collectionId: collectionId ?? undefined } : m)),
+      }));
     },
   });

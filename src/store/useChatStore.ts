@@ -106,7 +106,7 @@ export const useChatStore = create<ChatState>()(
     },
     {
       name: 'chat-mockup-storage',
-      version: 3, // Bumped: customTheme replaced the custom bubble colors
+      version: 4, // Bumped: added collections
       migrate: (persistedState: unknown, version: number) => {
         const state = persistedState as Record<string, unknown>;
         if (version === 0) {
@@ -128,6 +128,9 @@ export const useChatStore = create<ChatState>()(
             receivedBubbleColor: chosen(state.themBubbleColor, native.them),
           };
         }
+        if (version < 4) {
+          state.collections = [];
+        }
         return state as unknown as ChatState;
       },
       partialize: (state) => ({
@@ -143,6 +146,7 @@ export const useChatStore = create<ChatState>()(
         phoneStyle: state.phoneStyle,
         exportQuality: state.exportQuality,
         savedMockups: state.savedMockups,
+        collections: state.collections,
         customTheme: state.customTheme,
       }),
     }
