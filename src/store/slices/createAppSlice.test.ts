@@ -31,4 +31,26 @@ describe('App Slice Management', () => {
         setPhoneStyle('pro');
         expect(useChatStore.getState().phoneStyle).toBe('pro');
     });
+
+    it('should move to an app that supports the new mockup type', () => {
+        const { setPlatform, setMockupType } = useChatStore.getState();
+        setMockupType('chat');
+        setPlatform('whatsapp');
+        setMockupType('post');
+        expect(useChatStore.getState().platform).toBe('instagram');
+
+        // Apps with both designs stay put
+        setPlatform('x');
+        setMockupType('chat');
+        expect(useChatStore.getState().platform).toBe('x');
+    });
+
+    it('should switch the mockup type when the app only has the other one', () => {
+        const { setPlatform, setMockupType } = useChatStore.getState();
+        setMockupType('chat');
+        setPlatform('linkedin');
+        expect(useChatStore.getState().mockupType).toBe('post');
+        setPlatform('discord');
+        expect(useChatStore.getState().mockupType).toBe('chat');
+    });
 });
