@@ -1,116 +1,99 @@
 "use client";
 
-import React from "react";
-import { useChatStore } from "@/store/useChatStore";
-import { ArrowLeft, Video, Phone, MoreHorizontal, Image as ImageIcon, Smile, Type, Send, Paperclip } from "lucide-react";
+import { Camera, ChevronLeft, Mic, Phone, Plus, SendHorizontal, Smile, Video } from "lucide-react";
+import { useSkin } from "@/components/phone/skin-data";
+import { StatusBar } from "@/components/phone/StatusBar";
+import { cn } from "@/lib/utils";
+import {
+  bubble,
+  ComposerInput,
+  describe,
+  MessageList,
+  Photo,
+  Quote,
+  Reactions,
+  SendSlot,
+  SkinAvatar,
+  TypingDots,
+  useComposer,
+} from "./kit";
+
+const FALLBACK = "bg-[#f1d9e6] text-[#8c2f5f]";
 
 export const TeamsSkin = () => {
-    const { contact, messages, isDarkMode, useCustomColors, meBubbleColor: storeMeColor, themBubbleColor: storeThemColor } = useChatStore();
-    const meBubbleColor = useCustomColors ? storeMeColor : null;
-    const themBubbleColor = useCustomColors ? storeThemColor : null;
+  const { contact, messages, isDarkMode, isTyping, meColor, themColor, wallpaper } = useSkin();
+  const composer = useComposer();
+  const bar = isDarkMode ? "bg-[#292929]" : "bg-white";
+  const purple = isDarkMode ? "text-[#a6a7dc]" : "text-[#5b5fc7]";
 
-    return (
-        <div className={`flex flex-col h-full font-sans ${isDarkMode ? 'bg-[#1f1f1f] text-white' : 'bg-[#f5f5f5] text-black'}`}>
-            {/* Header */}
-            <div className={`flex items-center justify-between px-3 pt-12 pb-2 shadow-sm border-b z-10 sticky top-0 ${isDarkMode ? 'bg-[#292929] border-[#1f1f1f] text-white' : 'bg-white border-[#e1e1e1] text-black'}`}>
-                <div className="flex items-center gap-3">
-                    <ArrowLeft className={`w-5 h-5 ${isDarkMode ? 'text-white' : 'text-[#616161]'}`} />
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full overflow-hidden relative">
-                             {contact.avatar ? (
-                                <img src={contact.avatar} alt="Profile" className="w-full h-full object-cover" />
-                             ) : (
-                                <div className="w-full h-full bg-[#5b5fc7] flex items-center justify-center text-white font-bold text-xs uppercase">
-                                    {contact.name.slice(0, 2)}
-                                </div>
-                             )}
-                             <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
-                        </div>
-                        <div className="flex flex-col">
-                            <span className={`font-bold text-[14px] leading-tight ${isDarkMode ? 'text-white' : 'text-[#242424]'}`}>{contact.name}</span>
-                            <span className={`text-[10px] ${isDarkMode ? 'text-[#a1a1a1]' : 'text-[#616161]'}`}>Available</span>
-                        </div>
-                    </div>
-                </div>
-                <div className={`flex items-center gap-4 ${isDarkMode ? 'text-[#8b8ec7]' : 'text-[#5b5fc7]'}`}>
-                    <Video className="w-5 h-5" />
-                    <Phone className="w-5 h-5" />
-                </div>
-            </div>
-
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
-                 <div className="flex justify-center mb-2">
-                     <span className={`text-[12px] font-medium ${isDarkMode ? 'text-[#a1a1a1]' : 'text-[#616161]'}`}>Yesterday</span>
-                 </div>
-                 
-                 {messages.map((msg, index) => {
-                     const isMe = msg.sender === 'me';
-                     return (
-                         <div key={msg.id} className={`flex w-full ${isMe ? "justify-end" : "justify-start"}`}>
-                             <div className={`flex flex-col max-w-[80%] ${isMe ? "items-end" : "items-start"}`}>
-                                 <div className="flex items-center gap-2 mb-1">
-                                     <span className={`text-[10px] font-semibold ${isDarkMode ? 'text-[#a1a1a1]' : 'text-[#616161]'}`}>{isMe ? 'You' : contact.name.split(' ')[0]}</span>
-                                     <span className={`text-[10px] ${isDarkMode ? 'text-[#a1a1a1]' : 'text-[#616161]'}`}>{msg.time}</span>
-                                 </div>
-                                 <div 
-                                    className={`
-                                        px-3 py-2 text-[14px] leading-relaxed shadow-sm
-                                        ${isMe 
-                                            ? "text-[#242424] border border-[#d1dbe0]" 
-                                            : (isDarkMode ? "text-white border-[#3d3d3d]" : "text-[#242424] border-[#e1e1e1]")}
-                                    `}
-                                    style={{
-                                        backgroundColor: isMe 
-                                            ? (meBubbleColor || "#e8ebfa") 
-                                            : (themBubbleColor || (isDarkMode ? "#292929" : "#ffffff")),
-                                        borderRadius: '4px',
-                                        // Teams bubbles are slightly rectangular with small radius
-                                    }}
-                                >
-                                     {msg.text}
-                                 </div>
-                             </div>
-                         </div>
-                     );
-                 })}
-            </div>
-
-            {/* Footer */}
-            <div className={`px-3 pb-8 pt-2 z-20 ${isDarkMode ? 'bg-[#1f1f1f]' : 'bg-[#f5f5f5]'}`}>
-                <div className={`border rounded-lg shadow-sm ${isDarkMode ? 'bg-[#292929] border-[#3d3d3d]' : 'bg-white border-[#e1e1e1]'}`}>
-                    {/* Toolbar */}
-                    <div className={`flex items-center gap-1 p-2 border-b overflow-x-auto scrollbar-hide ${isDarkMode ? 'border-[#333]' : 'border-[#f0f0f0]'}`}>
-                         <button className={`p-1 rounded ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#424242]'}`}><Type className="w-4 h-4" /></button>
-                         <button className={`p-1 rounded opacity-50 ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#424242]'}`}><span className="font-bold">B</span></button>
-                         <button className={`p-1 rounded opacity-50 ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#424242]'}`}><span className="italic">I</span></button>
-                         <button className={`p-1 rounded opacity-50 ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#424242]'}`}><span className="underline">U</span></button>
-                         <div className={`w-px h-4 mx-1 ${isDarkMode ? 'bg-gray-600' : 'bg-gray-200'}`} />
-                         <button className={`p-1 rounded ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#424242]'}`}><Paperclip className="w-4 h-4 rotate-45" /></button>
-                         <div className="flex-1" />
-                    </div>
-                    
-                    <div className="px-3 py-2">
-                        <textarea 
-                            className={`w-full min-h-[40px] text-[14px] outline-none resize-none bg-transparent ${isDarkMode ? 'text-white placeholder-gray-500' : 'placeholder-gray-400'}`}
-                            placeholder="Type a new message"
-                            rows={1}
-                        />
-                    </div>
-
-                    <div className="flex items-center justify-between px-2 pb-2">
-                        <div className="flex items-center gap-1">
-                            {/* Emoji, GIF, Sticker */}
-                            <button className={`p-1.5 rounded ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#616161]'}`}><Smile className="w-5 h-5" /></button>
-                            <button className={`p-1.5 rounded ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#616161]'}`}><ImageIcon className="w-5 h-5" /></button>
-                            <button className={`p-1.5 rounded ${isDarkMode ? 'hover:bg-[#333] text-gray-300' : 'hover:bg-[#f5f5f5] text-[#616161]'}`}><span className="border border-current rounded text-[10px] px-1 font-bold">GIF</span></button>
-                        </div>
-                        <button className={`p-1.5 rounded ${isDarkMode ? 'hover:bg-[#333] text-[#8b8ec7]' : 'hover:bg-[#f5f5f5] text-[#5b5fc7]'}`}>
-                            <Send className="w-5 h-5 fill-current rotate-45 mr-1 mb-1" />
-                        </button>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div className={cn("flex h-full flex-col font-phone", isDarkMode ? "text-white" : "text-[#242424]", !wallpaper && (isDarkMode ? "bg-[#1f1f1f]" : "bg-[#f5f5f5]"))}>
+      <div className={cn("border-b", bar, isDarkMode ? "border-black/40" : "border-black/8")}>
+        <StatusBar />
+        <div className="flex h-[50px] items-center gap-[10px] pl-[6px] pr-[16px]">
+          <ChevronLeft className={cn("-mr-[4px] size-[30px]", purple)} strokeWidth={1.9} />
+          <span className="relative">
+            <SkinAvatar size={34} fallback={FALLBACK} />
+            <span className={cn("absolute -bottom-[1px] -right-[1px] grid size-[13px] place-items-center rounded-full border-2 bg-[#6bb700]", isDarkMode ? "border-[#292929]" : "border-white")} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[16px] font-semibold leading-[20px]">{contact.name}</div>
+            <div className="truncate text-[12px] leading-[15px] opacity-60">{contact.status}</div>
+          </div>
+          <Video className={cn("size-[25px]", purple)} strokeWidth={1.6} />
+          <Phone className={cn("ml-[10px] size-[21px]", purple)} strokeWidth={1.7} />
         </div>
-    );
+      </div>
+
+      <MessageList className="px-[13px] pb-[8px] pt-[12px] text-[15px] leading-[21px]">
+        <div className="mb-[4px] text-center text-[12px] font-medium opacity-60">Today</div>
+
+        {messages.map((msg, i) => {
+          const { isMe, first, quoted } = describe(messages, i);
+          return (
+            <div
+              key={msg.id}
+              data-message
+              className={cn("flex gap-[8px]", isMe && "justify-end", first ? "mt-[11px]" : "mt-[3px]", msg.reactions?.length && "mb-[14px]")}
+            >
+              {!isMe && (first ? <SkinAvatar size={28} fallback={FALLBACK} className="mt-[19px]" /> : <span className="w-[28px] shrink-0" />)}
+              <div className={cn("flex max-w-[78%] flex-col", isMe ? "items-end" : "items-start")}>
+                {first && (
+                  <div className="mb-[3px] flex gap-[6px] text-[12px] leading-[16px] opacity-65">
+                    {!isMe && <span className="truncate">{contact.name.split(" ")[0]}</span>}
+                    <span>{msg.time}</span>
+                  </div>
+                )}
+                <div className="relative rounded-[8px] px-[11px] py-[7px]" style={bubble(isMe ? meColor : themColor)}>
+                  {quoted && <Quote message={quoted} accent="#7f85f5" className="rounded-[4px]" />}
+                  {msg.image && <Photo src={msg.image} className="mb-[3px] max-h-[240px] rounded-[4px]" />}
+                  {msg.text && <span className="whitespace-pre-wrap break-words">{msg.text}</span>}
+                  <Reactions message={msg} className={cn("absolute -bottom-[16px] right-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.18)]", isDarkMode ? "bg-[#3d3d3d]" : "bg-white")} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {isTyping && (
+          <div className="mt-[11px] flex items-center gap-[8px]">
+            <SkinAvatar size={28} fallback={FALLBACK} />
+            <div className="rounded-[8px] px-[12px] py-[12px]" style={bubble(themColor)}><TypingDots className={cn("opacity-80", purple)} /></div>
+          </div>
+        )}
+      </MessageList>
+
+      <div className={cn("flex items-center gap-[11px] px-[13px] pb-[var(--safe-bottom)] pt-[8px]", bar, purple)}>
+        <Plus className="size-[25px] shrink-0" strokeWidth={1.7} />
+        <div className={cn("flex h-[38px] min-w-0 flex-1 items-center rounded-full pl-[14px] pr-[10px]", isDarkMode ? "bg-[#1f1f1f]" : "bg-[#f0f0f0]")}>
+          <ComposerInput composer={composer} placeholder="Type a message" className={cn("placeholder:text-current/55", isDarkMode ? "text-white" : "text-[#242424]")} />
+          <Smile className="size-[21px] shrink-0" strokeWidth={1.7} />
+        </div>
+        <SendSlot composer={composer} button={<SendHorizontal className="size-[24px] fill-current" strokeWidth={1.5} />}>
+          <Camera className="size-[24px] shrink-0" strokeWidth={1.6} />
+          <Mic className="size-[22px] shrink-0" strokeWidth={1.6} />
+        </SendSlot>
+      </div>
+    </div>
+  );
 };
