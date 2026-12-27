@@ -9,6 +9,7 @@ import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { ShareDialog } from "@/components/shared/share-dialog";
 import { Segmented } from "@/components/ui/controls";
 import { clock, cn } from "@/lib/utils";
+import { recordHistory, useHistory } from "@/store/history";
 import type { EditorTab } from "@/store/slices/createAppSlice";
 import { useChatStore } from "@/store/useChatStore";
 import { AppDock } from "./AppDock";
@@ -70,6 +71,7 @@ function Workspace() {
 
   useShortcuts(() => setDialog("save"));
   usePhoneSync();
+  useEffect(recordHistory, []);
 
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden">
@@ -143,16 +145,28 @@ function Workspace() {
   );
 }
 
-/** Ctrl/Cmd+S saves, Ctrl/Cmd+Backspace clears the chat. The composer handles Ctrl/Cmd+Enter. */
+/**
+ * Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z or +Y redoes, Ctrl/Cmd+S saves and Ctrl/Cmd+Backspace clears the chat.
+ * The composer handles Ctrl/Cmd+Enter.
+ */
 function useShortcuts(onSave: () => void) {
   const undoable = useUndoable();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
-      if (e.key.toLowerCase() === "s") {
+      const key = e.key.toLowerCase();
+      if (key === "s") {
         e.preventDefault();
         onSave();
+      } else if (key === "z" || key === "y") {
+        // Text that is not in the mockup yet, like an unsent message, has the browser's own undo
+        const draft = (e.target as Element).closest<HTMLInputElement>("[data-draft], [role=dialog] :is(input, textarea)");
+        if (draft?.value) return;
+        e.preventDefault();
+        const { undo, redo } = useHistory.getState();
+        if (key === "y" || e.shiftKey) redo();
+        else undo();
       } else if (e.key === "Backspace" && !(e.target as Element).closest("input, textarea, [contenteditable]")) {
         e.preventDefault();
         undoable("Messages cleared", () => useChatStore.getState().setMessages([]));

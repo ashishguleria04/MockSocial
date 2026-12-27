@@ -227,6 +227,7 @@ function Composer() {
         <Textarea
           ref={input}
           rows={1}
+          data-draft
           aria-label="New message"
           placeholder={sender === "me" ? "Write as me" : "Write as them"}
           value={text}

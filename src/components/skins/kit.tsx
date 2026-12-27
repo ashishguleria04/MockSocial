@@ -200,6 +200,7 @@ export function ComposerInput({
   return (
     <input
       type="text"
+      data-draft
       aria-label="Type a message in the phone"
       autoComplete="off"
       placeholder={placeholder}

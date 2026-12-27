@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Clapperboard, Dices, Ellipsis, Eraser, ImageDown, LoaderCircle, Share2, Sparkles } from "lucide-react";
+import { Bookmark, Clapperboard, Dices, Ellipsis, Eraser, ImageDown, LoaderCircle, Redo2, Share2, Sparkles, Undo2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo, LogoMark } from "@/components/shared/brand";
@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserAuthButton } from "@/components/shared/user-auth-button";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/controls";
+import { useHistory } from "@/store/history";
 import { useChatStore } from "@/store/useChatStore";
 import type { EditorDialog } from "./Editor";
 import { useExport } from "./use-export";
@@ -17,6 +18,7 @@ interface Tool {
   label: string;
   icon: ReactNode;
   onClick: () => void;
+  disabled?: boolean;
 }
 
 export function TopBar({ onOpen }: { onOpen: (dialog: EditorDialog) => void }) {
@@ -26,6 +28,12 @@ export function TopBar({ onOpen }: { onOpen: (dialog: EditorDialog) => void }) {
   const resetState = useChatStore((s) => s.resetState);
   const undoable = useUndoable();
   const { busy, progress, run } = useExport();
+  const { undo, redo, past, future } = useHistory();
+
+  const steps: Tool[] = [
+    { label: "Undo", icon: <Undo2 />, onClick: undo, disabled: past.length === 0 },
+    { label: "Redo", icon: <Redo2 />, onClick: redo, disabled: future.length === 0 },
+  ];
 
   const fill: Tool[] = [
     { label: "Autofill", icon: <Dices />, onClick: () => undoable("Filled with sample content", generateRandomContent) },
@@ -52,6 +60,11 @@ export function TopBar({ onOpen }: { onOpen: (dialog: EditorDialog) => void }) {
       />
 
       <div className="ml-1 hidden md:flex">
+        {steps.map((tool) => (
+          <Button key={tool.label} variant="ghost" size="icon" aria-label={tool.label} title={tool.label} onClick={tool.onClick} disabled={tool.disabled}>
+            {tool.icon}
+          </Button>
+        ))}
         {fill.map((tool) => (
           <Button key={tool.label} variant="ghost" size="sm" title={tool.label} onClick={tool.onClick} className="px-2.5 lg:px-3">
             {tool.icon}<span className="max-lg:sr-only">{tool.label}</span>
@@ -88,12 +101,13 @@ export function TopBar({ onOpen }: { onOpen: (dialog: EditorDialog) => void }) {
           onClick={(e) => e.currentTarget.hidePopover()}
           className="inset-[3.250rem_0.75rem_auto_auto] m-0 w-60 rounded-2xl bg-card p-1.5 text-foreground shadow-pop animate-dialog-in"
         >
-          {[...fill, ...keep, { label: "Save GIF", icon: <Clapperboard />, onClick: () => run("gif") }].map((tool) => (
+          {[...steps, ...fill, ...keep, { label: "Save GIF", icon: <Clapperboard />, onClick: () => run("gif") }].map((tool: Tool) => (
             <button
               key={tool.label}
               type="button"
               onClick={tool.onClick}
-              className="flex h-11 w-full items-center gap-3 rounded-[0.625rem] px-3 text-left text-[0.9375rem] font-medium hover:bg-secondary [&_svg]:size-[1.125rem] [&_svg]:text-muted-foreground"
+              disabled={tool.disabled}
+              className="flex h-11 w-full items-center gap-3 rounded-[0.625rem] px-3 text-left text-[0.9375rem] font-medium hover:bg-secondary disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-[1.125rem] [&_svg]:text-muted-foreground"
             >
               {tool.icon}{tool.label}
             </button>
