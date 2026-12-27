@@ -110,7 +110,7 @@ Lays out the workspace and owns the dialogs, the keyboard shortcuts, and the liv
 
 - **AppDock**: Every app, plus the switch between chat and post
 - **ContentPanel**: Messages (add, edit, reorder, react, reply), contact, or post fields
-- **DesignPanel**: Theme, bubble colors, wallpaper, status bar, phone size, export size
+- **DesignPanel**: Light or dark, custom theme, wallpaper, status bar, phone size, export size
 - **LibraryPanel**: Templates and saved mockups
 - **Stage**: The phone, scaled to fit. Images dropped here go into the mockup
 
@@ -256,10 +256,11 @@ export const useChatStore = create<ChatState>()(
     },
     {
       name: 'chat-mockup-storage',
-      version: 2, // Bumped when savedMockups was added
+      version: 3, // Bumped when customTheme replaced the custom bubble colors
       migrate: (persistedState, version) => {
         if (version === 0) persistedState.phoneStyle = 'default';
         if (version < 2) persistedState.savedMockups = [];
+        if (version < 3) { /* turns the old bubble colors into a customTheme */ }
         return persistedState;
       },
       partialize: (state) => ({
@@ -275,9 +276,7 @@ export const useChatStore = create<ChatState>()(
         phoneStyle: state.phoneStyle,
         exportQuality: state.exportQuality, // ← user's preferred pixel ratio
         savedMockups: state.savedMockups,   // ← persisted history
-        useCustomColors: state.useCustomColors,
-        meBubbleColor: state.meBubbleColor,
-        themBubbleColor: state.themBubbleColor,
+        customTheme: state.customTheme,
       }),
     }
   )
@@ -610,7 +609,8 @@ mock-social/
 │   ├── lib/                          # Utilities
 │   │   ├── utils.ts                  # General utilities (cn function)
 │   │   ├── platforms.ts              # Every supported app
-│   │   ├── platform-colors.ts        # Native bubble colors
+│   │   ├── platform-colors.ts        # Native bubble colors, accents and corners
+│   │   ├── theme.ts                  # Custom theme on top of the native look
 │   │   ├── demo.ts                   # Sample data for the home page
 │   │   ├── url-state.ts              # URL encoding/decoding
 │   │   ├── autofill-utils.ts         # Random content generation
@@ -665,7 +665,6 @@ The `SavedMockupsSlice` implements the Memento behavioural pattern: `saveMockup`
 
 - More platform skins (WhatsApp Business, Viber, Line)
 - Video support in mockups
-- Custom theme builder
 - Collaboration features
 - AI-generated post content (extend Gemini integration to post mockups)
 - Cloud sync for Saved Mockups across devices
