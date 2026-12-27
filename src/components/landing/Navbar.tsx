@@ -1,65 +1,62 @@
-"use client";
-
+import { Menu } from "lucide-react";
 import Link from "next/link";
-import { MessageSquare, Github } from "lucide-react";
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import { Logo } from "@/components/shared/brand";
+import { Icons } from "@/components/shared/icons";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
+import { GITHUB_URL } from "@/lib/site";
+import { cn } from "@/lib/utils";
+import { MenuLinks } from "./MenuLinks";
+
+const LINKS = [
+  { href: "#platforms", label: "Apps" },
+  { href: "#features", label: "Features" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#faq", label: "FAQ" },
+];
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const iconButton = buttonVariants({ variant: "ghost", size: "icon" });
 
   return (
-    <nav className={cn(
-      "fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b",
-      scrolled
-        ? "bg-background/85 backdrop-blur-xl border-border shadow-sm py-2"
-        : "bg-transparent border-transparent py-4"
-    )}>
-      <div className="container mx-auto px-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="bg-foreground p-1.5 rounded-lg group-hover:scale-105 transition-transform">
-              <MessageSquare className="w-5 h-5 text-background" />
-            </div>
-            <span className="font-bold text-xl tracking-tight">MockSocial</span>
-          </Link>
-        </div>
-
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-          <a href="#platforms" className="hover:text-foreground transition-colors">Platforms</a>
-          <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
-          <a href="#faq" className="hover:text-foreground transition-colors">FAQ</a>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <ThemeToggle />
-          <a
-            href="https://github.com/ashishguleria04/MockSocial"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:flex p-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-full transition-colors"
-            aria-label="GitHub repository"
-          >
-            <Github className="w-5 h-5" />
+    <header className="sticky top-0 z-40 bg-background">
+      <div className="page flex h-[4.500rem] items-center gap-2">
+        <Link href="/" aria-label="MockSocial home" className="rounded-lg">
+          <Logo />
+        </Link>
+        <nav aria-label="Main" className="ml-6 hidden gap-1 md:flex">
+          {LINKS.map(({ href, label }) => (
+            <a key={href} href={href} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="MockSocial on GitHub" className={cn(iconButton, "max-sm:hidden")}>
+            <Icons.GitHub />
           </a>
-          <Link
-            href="/editor"
-            className="inline-flex h-10 items-center justify-center rounded-full bg-foreground px-6 py-2 text-sm font-bold text-background shadow-sm transition-all hover:opacity-90 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background ml-1"
-          >
-            Launch App
+          <ThemeToggle />
+          <Link href="/editor" className={cn(buttonVariants({ size: "md" }), "ml-2 max-sm:hidden")}>
+            Open the editor
           </Link>
+          <button type="button" aria-label="Menu" popoverTarget="site-menu" className={cn(iconButton, "md:hidden")}>
+            <Menu />
+          </button>
         </div>
       </div>
-    </nav>
+      <MenuLinks id="site-menu">
+        {LINKS.map(({ href, label }) => (
+          <a key={href} href={href} className="display block rounded-xl px-3 py-3 text-2xl hover:bg-secondary">
+            {label}
+          </a>
+        ))}
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="display block rounded-xl px-3 py-3 text-2xl hover:bg-secondary">
+          GitHub
+        </a>
+        <Link href="/editor" className={cn(buttonVariants({ size: "lg" }), "mt-3 w-full")}>
+          Open the editor
+        </Link>
+      </MenuLinks>
+    </header>
   );
 }
