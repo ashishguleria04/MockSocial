@@ -1,5 +1,5 @@
 import { StateCreator } from 'zustand';
-import { Contact, Message, Sender } from '../useChatStore';
+import { Contact, Message } from '../useChatStore';
 
 export interface ChatSlice {
     contact: Contact;
@@ -13,7 +13,9 @@ export interface ChatSlice {
     addMessage: (message: Omit<Message, 'id'>) => void;
     setMessages: (messages: Message[]) => void;
     updateMessage: (id: string, updates: Partial<Message>) => void;
-    deleteMessage: (id: string) => void;
+    deleteMessages: (ids: string[]) => void;
+    /** Puts copies right after the last of these messages, and gives back the copies' ids. */
+    duplicateMessages: (ids: string[]) => string[];
     reorderMessages: (fromIndex: number, toIndex: number) => void;
     setUseCustomColors: (use: boolean) => void;
     setMeBubbleColor: (color: string | null) => void;
@@ -21,7 +23,7 @@ export interface ChatSlice {
     setIsTyping: (isTyping: boolean) => void;
 }
 
-export const createChatSlice: StateCreator<ChatSlice> = (set) => ({
+export const createChatSlice: StateCreator<ChatSlice> = (set, get) => ({
     contact: {
         name: 'Friend',
         status: 'Online',
@@ -71,10 +73,24 @@ export const createChatSlice: StateCreator<ChatSlice> = (set) => ({
                 m.id === id ? { ...m, ...updates } : m
             ),
         })),
-    deleteMessage: (id) =>
+    deleteMessages: (ids) =>
         set((state) => ({
-            messages: state.messages.filter((m) => m.id !== id),
+            messages: state.messages.filter((m) => !ids.includes(m.id)),
         })),
+    duplicateMessages: (ids) => {
+        const { messages } = get();
+        const originals = messages.filter((m) => ids.includes(m.id));
+        if (originals.length === 0) return [];
+        const newIds = new Map(originals.map((m) => [m.id, crypto.randomUUID() as string]));
+        const copies = originals.map((m) => ({
+            ...m,
+            id: newIds.get(m.id)!,
+            // A copied reply answers the copied question, if that was copied too
+            replyToId: m.replyToId && (newIds.get(m.replyToId) ?? m.replyToId),
+        }));
+        set({ messages: messages.toSpliced(messages.indexOf(originals.at(-1)!) + 1, 0, ...copies) });
+        return copies.map((m) => m.id);
+    },
     reorderMessages: (fromIndex, toIndex) =>
         set((state) => {
             const newMessages = [...state.messages];
