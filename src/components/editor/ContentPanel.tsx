@@ -3,19 +3,19 @@
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { Theme } from "emoji-picker-react";
-import { ArrowUp, ImagePlus, X } from "lucide-react";
+import { ArrowUp, Copy, ImagePlus, Trash2, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/controls";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { clock, readImage } from "@/lib/utils";
-import { type Sender, useChatStore } from "@/store/useChatStore";
+import { type Platform, type Sender, useChatStore } from "@/store/useChatStore";
 import { ImagePicker } from "./ImagePicker";
-import { MessageRow } from "./MessageRow";
+import { MessageRow, PickRow } from "./MessageRow";
 import { Field, Section } from "./Section";
 import { useUndoable } from "./use-undo";
 
@@ -58,12 +58,14 @@ function PersonFields({ showStatus }: { showStatus: boolean }) {
 }
 
 function ChatContent() {
-  const { messages, setMessages, reorderMessages, deleteMessage, updateMessage } = useChatStore(
+  const { platform, messages, setMessages, reorderMessages, deleteMessages, duplicateMessages, updateMessage } = useChatStore(
     useShallow((s) => ({
+      platform: s.platform,
       messages: s.messages,
       setMessages: s.setMessages,
       reorderMessages: s.reorderMessages,
-      deleteMessage: s.deleteMessage,
+      deleteMessages: s.deleteMessages,
+      duplicateMessages: s.duplicateMessages,
       updateMessage: s.updateMessage,
     })),
   );
@@ -71,6 +73,11 @@ function ChatContent() {
   const { resolvedTheme } = useTheme();
   const [selected, setSelected] = useState<string | null>(null);
   const [emojiFor, setEmojiFor] = useState<string | null>(null);
+  const [picking, setPicking] = useState<{ platform: Platform; ids: string[] } | null>(null);
+  // Picking several messages at once ends when the app changes or no messages are left
+  if (picking && (picking.platform !== platform || messages.length === 0)) setPicking(null);
+  const picked = picking && picking.ids.filter((id) => messages.some((m) => m.id === id));
+  const pick = (ids: string[]) => setPicking({ platform, ids });
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -84,15 +91,17 @@ function ChatContent() {
     );
   };
 
-  const duplicate = (id: string) => {
-    const index = messages.findIndex((m) => m.id === id);
-    const copy = { ...messages[index], id: crypto.randomUUID() };
-    setMessages(messages.toSpliced(index + 1, 0, copy));
-    setSelected(copy.id);
+  const onPickingKeys = (e: KeyboardEvent) => {
+    if (!picked) return;
+    if (e.key === "Escape") setPicking(null);
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") pick(messages.map((m) => m.id));
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   return (
-    <>
+    <div className="contents" onKeyDown={onPickingKeys}>
       <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <Section title="Contact">
           <PersonFields showStatus />
@@ -101,9 +110,16 @@ function ChatContent() {
           title="Messages"
           action={
             messages.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => undoable("Messages cleared", () => setMessages([]))}>
-                Clear all
-              </Button>
+              <div className="flex">
+                <Button variant="ghost" size="sm" onClick={() => (picked ? setPicking(null) : pick([]))}>
+                  {picked ? "Done" : "Select"}
+                </Button>
+                {!picked && (
+                  <Button variant="ghost" size="sm" onClick={() => undoable("Messages cleared", () => setMessages([]))}>
+                    Clear all
+                  </Button>
+                )}
+              </div>
             )
           }
         >
@@ -112,7 +128,19 @@ function ChatContent() {
               No messages yet. Write the first one below, or start from a template in the Library.
             </p>
           )}
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          {picked && (
+            <ol className="grid gap-0.5">
+              {messages.map((message) => (
+                <PickRow
+                  key={message.id}
+                  message={message}
+                  picked={picked.includes(message.id)}
+                  onChange={(on) => pick(on ? [...picked, message.id] : picked.filter((id) => id !== message.id))}
+                />
+              ))}
+            </ol>
+          )}
+          {!picked && <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
             <SortableContext items={messages} strategy={verticalListSortingStrategy}>
               <ol className="grid gap-1.5">
                 {messages.map((message) => (
@@ -121,17 +149,30 @@ function ChatContent() {
                     message={message}
                     selected={selected === message.id}
                     onSelect={() => setSelected(message.id)}
-                    onDelete={() => undoable("Message deleted", () => deleteMessage(message.id))}
-                    onDuplicate={() => duplicate(message.id)}
+                    onDelete={() => undoable("Message deleted", () => deleteMessages([message.id]))}
+                    onDuplicate={() => setSelected(duplicateMessages([message.id])[0])}
                     onMoreEmoji={() => setEmojiFor(message.id)}
                   />
                 ))}
               </ol>
             </SortableContext>
-          </DndContext>
+          </DndContext>}
         </Section>
       </div>
-      <Composer />
+      {picked ? (
+        <PickedActions
+          count={picked.length}
+          total={messages.length}
+          onPickAll={(all) => pick(all ? messages.map((m) => m.id) : [])}
+          onDuplicate={() => pick(duplicateMessages(picked))}
+          onDelete={() => {
+            undoable(picked.length === 1 ? "Message deleted" : `${picked.length} messages deleted`, () => deleteMessages(picked));
+            pick([]);
+          }}
+        />
+      ) : (
+        <Composer />
+      )}
 
       <Dialog open={emojiFor !== null} onOpenChange={(open) => !open && setEmojiFor(null)}>
         <DialogContent title="Add a reaction" description="Pick any emoji to put on this message.">
@@ -152,7 +193,36 @@ function ChatContent() {
           />
         </DialogContent>
       </Dialog>
-    </>
+    </div>
+  );
+}
+
+/** Takes the composer's place while messages are being picked. */
+function PickedActions({
+  count,
+  total,
+  onPickAll,
+  onDuplicate,
+  onDelete,
+}: {
+  count: number;
+  total: number;
+  onPickAll: (all: boolean) => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  const all = count === total;
+  return (
+    <div role="toolbar" aria-label="Selected messages" className="border-t bg-card px-4 py-3 lg:px-5">
+      <div className="mb-2 flex h-10 items-center justify-between">
+        <span role="status" className="text-sm font-semibold tabular-nums">{count} of {total} selected</span>
+        <Button variant="ghost" className="max-lg:h-11" onClick={() => onPickAll(!all)}>{all ? "Deselect all" : "Select all"}</Button>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" className="max-lg:h-11" disabled={count === 0} onClick={onDuplicate}><Copy /> Duplicate</Button>
+        <Button variant="secondary" className="hover:text-destructive max-lg:h-11" disabled={count === 0} onClick={onDelete}><Trash2 /> Delete</Button>
+      </div>
+    </div>
   );
 }
 
@@ -175,7 +245,7 @@ function Composer() {
 
   // Ctrl+Enter reaches the composer from anywhere in the editor
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: WindowEventMap["keydown"]) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && e.target !== input.current) {
         e.preventDefault();
         add();

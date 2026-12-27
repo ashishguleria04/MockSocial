@@ -176,6 +176,32 @@ export function MessageRow({ message, selected, onSelect, onDelete, onDuplicate,
   );
 }
 
+/** A message while several are being picked. The whole row is the checkbox. */
+export function PickRow({ message, picked, onChange }: { message: Message; picked: boolean; onChange: (picked: boolean) => void }) {
+  const isMe = message.sender === "me";
+  return (
+    <li>
+      <label
+        className={cn(
+          "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-secondary/60 has-focus-visible:outline-2 has-focus-visible:outline-foreground",
+          picked && "bg-secondary/60",
+        )}
+      >
+        <input type="checkbox" checked={picked} onChange={(e) => onChange(e.target.checked)} className="size-[1.125rem] shrink-0 accent-foreground outline-none" />
+        <span
+          className={cn(
+            "min-w-0 truncate px-3 py-1.5 text-sm",
+            isMe ? "bubble-me ml-auto bg-primary text-primary-foreground" : "bubble-them bg-card shadow-[inset_0_0_0_1px_var(--border)]",
+          )}
+        >
+          <span className="sr-only">{isMe ? "Me: " : "Them: "}</span>
+          {message.text || "Photo"}
+        </span>
+      </label>
+    </li>
+  );
+}
+
 function ReplySelect({ message, onChange }: { message: Message; onChange: (id: string | undefined) => void }) {
   const messages = useChatStore((s) => s.messages);
   const contactName = useChatStore((s) => s.contact.name);
