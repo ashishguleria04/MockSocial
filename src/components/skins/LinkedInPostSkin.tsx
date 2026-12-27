@@ -1,141 +1,100 @@
-import React from "react";
-import { useChatStore } from "@/store/useChatStore";
-import { MoreHorizontal, ThumbsUp, MessageSquare, Repeat, Send, Globe, Heart } from "lucide-react";
+"use client";
+
+import { Bell, BriefcaseBusiness, Ellipsis, Globe, House, MessageSquareText, Repeat2, Search, Send, SquarePlus, ThumbsUp, Users } from "lucide-react";
+import { useSkin } from "@/components/phone/skin-data";
+import { StatusBar } from "@/components/phone/StatusBar";
+import { cn } from "@/lib/utils";
+import { PostBody, Photo, SkinAvatar } from "./kit";
+
+const NAV = [
+  { Icon: House, label: "Home" },
+  { Icon: Users, label: "My Network" },
+  { Icon: SquarePlus, label: "Post" },
+  { Icon: Bell, label: "Notifications" },
+  { Icon: BriefcaseBusiness, label: "Jobs" },
+];
+
+const ACTIONS = [
+  { Icon: ThumbsUp, label: "Like" },
+  { Icon: MessageSquareText, label: "Comment" },
+  { Icon: Repeat2, label: "Repost" },
+  { Icon: Send, label: "Send" },
+];
+
+const REACTIONS = [
+  ["#378fe9", "👍"],
+  ["#df704d", "❤️"],
+  ["#6dae4f", "👏"],
+];
 
 export const LinkedInPostSkin = () => {
-    const { contact, postConfig, isDarkMode } = useChatStore();
+  const { contact, postConfig, isDarkMode } = useSkin();
+  const card = isDarkMode ? "bg-[#1b1f23]" : "bg-white";
+  const line = isDarkMode ? "border-white/12" : "border-black/10";
+  const counts = [
+    postConfig.comments && `${postConfig.comments} comments`,
+    postConfig.shares && `${postConfig.shares} reposts`,
+  ].filter(Boolean);
 
-    return (
-        <div className={`flex flex-col h-full font-sans ${isDarkMode ? 'bg-[#000000] text-white' : 'bg-[#F3F2EF] text-black'}`}>
-             {/* Header / Search Bar Mock */}
-             <div className={`flex items-center gap-3 px-4 pb-2 pt-12 sticky top-0 z-10 ${isDarkMode ? 'bg-[#1b1f23] border-[#31363b]' : 'bg-white border-gray-200'} shadow-sm`}>
-                 <div className="w-8 h-8 rounded-full overflow-hidden">
-                    {contact.avatar && <img src={contact.avatar} className="w-full h-full object-cover" />}
-                 </div>
-                 <div className={`flex-1 h-8 rounded-sm px-2 flex items-center ${isDarkMode ? 'bg-[#2c3237]' : 'bg-[#eef3f8]'}`}>
-                     <div className="w-4 h-4 text-gray-500 mr-2">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.41 18.59l-5.27-5.27a8.5 8.5 0 10-1.41 1.41l5.27 5.27a1 1 0 001.41-1.41zM5 10a5 5 0 115 5 5 5 0 01-5-5z"/></svg>
-                     </div>
-                     <span className="text-[14px] text-gray-500 font-medium">Search</span>
-                 </div>
-                 <MessageSquare className="w-6 h-6 text-gray-600" fill="currentColor" opacity={0.6} />
-             </div>
-
-             {/* Main Feed Content */}
-             <div className="flex-1 overflow-y-auto pt-2">
-                 <div className={`mb-2 pt-3 pb-1 ${isDarkMode ? 'bg-[#1b1f23]' : 'bg-white'} shadow-sm rounded-sm`}>
-                     {/* Author Row */}
-                     <div className="flex items-start justify-between px-3 mb-2">
-                         <div className="flex gap-3">
-                             <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-gray-100 cursor-pointer">
-                                {contact.avatar ? (
-                                    <img src={contact.avatar} className="w-full h-full object-cover" />
-                                ) : (
-                                    <div className="w-full h-full bg-gray-200 flex items-center justify-center font-bold text-gray-500">
-                                        {contact.name.charAt(0)}
-                                    </div>
-                                )}
-                             </div>
-                             <div className="flex flex-col">
-                                 <div className="flex items-center gap-1">
-                                    <span className={`font-semibold text-[14px] leading-tight hover:underline cursor-pointer decoration-1 ${isDarkMode ? 'text-white' : 'text-[rgba(0,0,0,0.9)]'}`}>
-                                        {contact.name}
-                                    </span>
-                                    <span className="text-[#9CA6B1]">· 1st</span>
-                                 </div>
-                                 <span className="text-[12px] text-[#8e98a3] leading-tight mt-0.5 line-clamp-1">
-                                     Product Designer @ Tech | UI/UX Enthusiast
-                                 </span>
-                                 <span className="text-[12px] text-[#8e98a3] flex items-center gap-1 mt-0.5">
-                                     2h • <Globe className="w-3 h-3 text-[#8e98a3]" />
-                                 </span>
-                             </div>
-                         </div>
-                         <button className="text-gray-500 mt-1">
-                            <MoreHorizontal className="w-6 h-6" />
-                         </button>
-                     </div>
-
-                     {/* Text Content */}
-                     <div className={`px-3 pb-2 text-[14px] whitespace-pre-wrap leading-relaxed ${isDarkMode ? 'text-gray-200' : 'text-[rgba(0,0,0,0.9)]'}`}>
-                         {postConfig.text}
-                     </div>
-
-                     {/* Image */}
-                     {postConfig.image && (
-                         <div className="w-full mt-1 border-t border-b border-gray-100/10">
-                             <img src={postConfig.image} alt="Post" className="w-full h-auto object-cover" />
-                         </div>
-                     )}
-
-                     {/* Social Counts */}
-                     <div className="px-3 py-2 flex items-center justify-between text-[12px] text-[#8e98a3] border-b border-gray-100/10">
-                         <div className="flex items-center gap-1">
-                             <div className="flex -space-x-1">
-                                 <div className="w-4 h-4 rounded-full bg-[#1485BD] flex items-center justify-center z-20 ring-1 ring-white">
-                                    <ThumbsUp className="w-2.5 h-2.5 text-white bg-[#1485BD] rounded-full p-[1px]" fill="currentColor" />
-                                 </div>
-                                 <div className="w-4 h-4 rounded-full bg-[#D93F2B] flex items-center justify-center z-10 ring-1 ring-white">
-                                    <Heart className="w-2.5 h-2.5 text-white bg-[#D93F2B] rounded-full p-[1px]" fill="currentColor" />
-                                 </div>
-                                 <div className="w-4 h-4 rounded-full bg-[#5BA843] flex items-center justify-center ring-1 ring-white">
-                                    <span className="text-[7px] leading-none text-white font-serif">👏</span>
-                                 </div>
-                             </div>
-                             <span className="hover:underline hover:text-blue-600 cursor-pointer text-xs ml-1">{postConfig.likes}</span>
-                         </div>
-                         <div className="flex gap-2">
-                             <span className="hover:underline hover:text-blue-600 cursor-pointer">{postConfig.comments} comments</span>
-                             <span>•</span>
-                             <span className="hover:underline hover:text-blue-600 cursor-pointer">{postConfig.shares} reposts</span>
-                         </div>
-                     </div>
-
-                     {/* Action Buttons */}
-                     <div className="px-1 py-1 flex items-center justify-between mt-1">
-                         <button className="flex-1 py-3 flex items-center justify-center gap-1.5 rounded-md hover:bg-gray-100/50 transition-colors group">
-                             <ThumbsUp className={`w-[22px] h-[22px] group-hover:scale-110 transition-transform ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`} strokeWidth={1.5} style={{ transform: 'scaleX(-1)' }}/>
-                             <span className={`text-[14px] font-semibold ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`}>Like</span>
-                         </button>
-                         <button className="flex-1 py-3 flex items-center justify-center gap-1.5 rounded-md hover:bg-gray-100/50 transition-colors group">
-                             <MessageSquare className={`w-[22px] h-[22px] group-hover:scale-110 transition-transform ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`} strokeWidth={1.5} />
-                             <span className={`text-[14px] font-semibold ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`}>Comment</span>
-                         </button>
-                         <button className="flex-1 py-3 flex items-center justify-center gap-1.5 rounded-md hover:bg-gray-100/50 transition-colors group">
-                             <Repeat className={`w-[22px] h-[22px] group-hover:scale-110 transition-transform ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`} strokeWidth={1.5} />
-                             <span className={`text-[14px] font-semibold ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`}>Repost</span>
-                         </button>
-                         <button className="flex-1 py-3 flex items-center justify-center gap-1.5 rounded-md hover:bg-gray-100/50 transition-colors group">
-                             <Send className={`w-[22px] h-[22px] group-hover:scale-110 transition-transform ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`} strokeWidth={1.5} />
-                             <span className={`text-[14px] font-semibold ${isDarkMode ? 'text-[#a0a0a0]' : 'text-[#666666]'}`}>Send</span>
-                         </button>
-                     </div>
-                 </div>
-             </div>
-             
-              {/* Bottom Nav Mock */}
-              <div className={`px-2 py-1.5 border-t flex items-center justify-around h-[52px] ${isDarkMode ? 'bg-[#1b1f23] border-[#31363b]' : 'bg-white border-gray-200'}`}>
-                 <div className="flex flex-col items-center gap-0.5 opacity-60">
-                     <div className="w-6 h-6 bg-current rounded-sm" />
-                     <span className="text-[10px]">Home</span>
-                 </div>
-                 <div className="flex flex-col items-center gap-0.5 opacity-60">
-                     <div className="w-6 h-6 bg-current rounded-sm" />
-                     <span className="text-[10px]">My Network</span>
-                 </div>
-                 <div className="flex flex-col items-center gap-0.5 opacity-60">
-                     <div className="w-6 h-6 bg-current rounded-sm" />
-                     <span className="text-[10px]">Post</span>
-                 </div>
-                 <div className="flex flex-col items-center gap-0.5 opacity-60">
-                     <div className="w-6 h-6 bg-current rounded-sm" />
-                     <span className="text-[10px]">Notifications</span>
-                 </div>
-                 <div className="flex flex-col items-center gap-0.5 opacity-60">
-                     <div className="w-6 h-6 bg-current rounded-sm" />
-                     <span className="text-[10px]">Jobs</span>
-                 </div>
-            </div>
+  return (
+    <div className={cn("flex h-full flex-col font-phone", isDarkMode ? "bg-black text-white/90" : "bg-[#f4f2ee] text-black/90")}>
+      <div className={card}>
+        <StatusBar />
+        <div className="flex h-[48px] items-center gap-[10px] px-[14px]">
+          <SkinAvatar size={32} />
+          <div className={cn("flex h-[34px] flex-1 items-center gap-[7px] rounded-[5px] px-[10px] text-[14px]", isDarkMode ? "bg-[#38434f]" : "bg-[#edf3f8]")}>
+            <Search className="size-[16px] opacity-70" /><span className="opacity-65">Search</span>
+          </div>
+          <MessageSquareText className="size-[23px] opacity-65" strokeWidth={1.8} />
         </div>
-    );
+      </div>
+
+      <PostBody className="pt-[8px]">
+        <div className={cn("border-y", card, line)}>
+          <div className="flex items-start gap-[9px] px-[14px] pt-[12px]">
+            <SkinAvatar size={46} />
+            <div className="min-w-0 flex-1 text-[12px] leading-[16px]">
+              <div className="truncate text-[14px] font-semibold leading-[19px]">{contact.name} <span className="font-normal opacity-60">· 1st</span></div>
+              <div className="truncate opacity-60">Product Designer</div>
+              <div className="flex items-center gap-[3px] opacity-60">2h · <Globe className="size-[12px]" /></div>
+            </div>
+            <Ellipsis className="size-[21px] opacity-65" />
+          </div>
+          <p className="whitespace-pre-wrap break-words px-[14px] pb-[11px] pt-[9px] text-[14px] leading-[20px]">{postConfig.text}</p>
+          {postConfig.image && <Photo src={postConfig.image} className="max-h-[360px] w-full" />}
+
+          <div className="flex items-center justify-between gap-3 px-[14px] py-[9px] text-[12px]">
+            <span className="flex items-center gap-[5px]">
+              <span className="flex -space-x-[4px]">
+                {REACTIONS.map(([color, emoji]) => (
+                  <span key={color} className={cn("grid size-[17px] place-items-center rounded-full border text-[8px] leading-none", isDarkMode ? "border-[#1b1f23]" : "border-white")} style={{ background: color }}>
+                    {emoji}
+                  </span>
+                ))}
+              </span>
+              <span className="opacity-65">{postConfig.likes}</span>
+            </span>
+            <span className="truncate opacity-65">{counts.join(" · ")}</span>
+          </div>
+
+          <div className={cn("mx-[14px] flex justify-between border-t py-[6px]", line)}>
+            {ACTIONS.map(({ Icon, label }) => (
+              <span key={label} className="flex flex-1 flex-col items-center gap-[2px] py-[4px] text-[11px] font-semibold opacity-65">
+                <Icon className="size-[20px]" strokeWidth={1.7} />{label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </PostBody>
+
+      <div className={cn("flex border-t px-[4px] pb-[var(--safe-bottom)] pt-[7px]", card, line)}>
+        {NAV.map(({ Icon, label }, i) => (
+          <span key={label} className={cn("relative flex flex-1 flex-col items-center gap-[2px] text-[9.500px]", i > 0 && "opacity-60")}>
+            {i === 0 && <span className="absolute -top-[8px] h-[2px] w-[80%] bg-current" />}
+            <Icon className={cn("size-[21px]", i === 0 && "fill-current")} strokeWidth={1.7} />{label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 };
