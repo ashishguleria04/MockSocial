@@ -4,7 +4,8 @@ import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Segmented, Slider, SwitchRow } from "@/components/ui/controls";
 import { Input } from "@/components/ui/input";
-import { getPlatformColors, hasBubbles } from "@/lib/platform-colors";
+import { BUBBLE_RADIUS, hasBubbles, textOn } from "@/lib/platform-colors";
+import { type CustomTheme, RADIUS, skinTheme } from "@/lib/theme";
 import { type ExportQuality, useChatStore } from "@/store/useChatStore";
 import { ImagePicker } from "./ImagePicker";
 import { Field, Section } from "./Section";
@@ -66,7 +67,7 @@ export function DesignPanel() {
         </div>
       </Section>
 
-      {isChat && hasBubbles(s.platform) && <BubbleColors />}
+      {isChat && <CustomThemeSection />}
 
       {isChat && (
         <Section title="Wallpaper">
@@ -86,27 +87,44 @@ export function DesignPanel() {
   );
 }
 
-function BubbleColors() {
-  const s = useChatStore();
-  const native = getPlatformColors(s.platform, s.isDarkMode);
-  const me = (s.useCustomColors && s.meBubbleColor) || native.me;
-  const them = (s.useCustomColors && s.themBubbleColor) || native.them;
-
-  const pick = (colors: { me: string; them: string }) => {
-    s.setUseCustomColors(true);
-    s.setMeBubbleColor(colors.me);
-    s.setThemBubbleColor(colors.them);
-  };
+function CustomThemeSection() {
+  const { platform, isDarkMode, customTheme, setCustomTheme, resetCustomTheme } = useChatStore();
+  const id = useId();
+  const bubbles = hasBubbles(platform);
+  // What the phone shows now, so every control starts from the app's own look
+  const { me, them, accent, radius } = skinTheme(platform, isDarkMode, customTheme);
+  const appText = textOn(isDarkMode ? "#000000" : "#ffffff");
+  const nativeRadius = BUBBLE_RADIUS[platform];
+  const roundness = Math.min(radius ?? nativeRadius ?? 0, RADIUS.max);
+  const color = (label: string, value: string, key: keyof CustomTheme) => (
+    <ColorField label={label} value={value} onChange={(picked) => setCustomTheme({ [key]: picked })} />
+  );
 
   return (
-    <Section
-      title="Bubble colors"
-      action={s.useCustomColors && <Button variant="ghost" size="sm" onClick={() => s.setUseCustomColors(false)}>Reset</Button>}
-    >
-      <div className="grid grid-cols-2 gap-2">
-        <ColorField label="Them" value={them} onChange={(color) => pick({ me, them: color })} />
-        <ColorField label="Me" value={me} onChange={(color) => pick({ me: color, them })} />
-      </div>
+    <Section title="Custom theme" action={customTheme.enabled && <Button variant="ghost" size="sm" onClick={resetCustomTheme}>Reset</Button>}>
+      <SwitchRow label="Use my own look" checked={customTheme.enabled} onChange={(enabled) => setCustomTheme({ enabled })} />
+      {customTheme.enabled && (
+        <div className="mt-2 grid gap-4">
+          <div className="grid grid-cols-2 gap-2">
+            {bubbles && color("Their bubble", them.bubble, "receivedBubbleColor")}
+            {bubbles && color("My bubble", me.bubble, "sentBubbleColor")}
+            {color("Their text", them.text ?? (bubbles ? textOn(them.bubble) : appText), "receivedTextColor")}
+            {color("My text", me.text ?? (bubbles ? textOn(me.bubble) : appText), "sentTextColor")}
+            {color("Accent", accent, "accentColor")}
+          </div>
+          {nativeRadius && (
+            <Field label={`Bubble corners, ${roundness} px`} htmlFor={`${id}-radius`}>
+              <Slider id={`${id}-radius`} {...RADIUS} value={roundness} onChange={(bubbleBorderRadius) => setCustomTheme({ bubbleBorderRadius })} />
+            </Field>
+          )}
+          <Segmented
+            label="Text size"
+            value={customTheme.fontSize}
+            onChange={(fontSize) => setCustomTheme({ fontSize })}
+            options={[{ value: "sm", label: "Small" }, { value: "base", label: "Normal" }, { value: "lg", label: "Large" }]}
+          />
+        </div>
+      )}
     </Section>
   );
 }
