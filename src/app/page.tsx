@@ -41,28 +41,20 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      {/* Static monochrome backdrop: faint grid fading out from the center */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0 bg-grid mask-[radial-gradient(ellipse_70%_60%_at_50%_0%,#000_40%,transparent_100%)]" />
-      </div>
-
-      <div className="relative z-10">
-        <Navbar />
-        <main>
-          <Hero />
-          <PlatformShowcase />
-          <Features />
-          <Pricing />
-          <Faq />
-        </main>
-        <Footer />
-      </div>
-    </div>
+      <Navbar />
+      <main>
+        <Hero />
+        <PlatformShowcase />
+        <Features />
+        <Pricing />
+        <Faq />
+      </main>
+      <Footer />
+    </>
   );
 }
