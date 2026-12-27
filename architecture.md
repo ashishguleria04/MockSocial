@@ -256,11 +256,12 @@ export const useChatStore = create<ChatState>()(
     },
     {
       name: 'chat-mockup-storage',
-      version: 3, // Bumped when customTheme replaced the custom bubble colors
+      version: 4, // Bumped when collections were added
       migrate: (persistedState, version) => {
         if (version === 0) persistedState.phoneStyle = 'default';
         if (version < 2) persistedState.savedMockups = [];
         if (version < 3) { /* turns the old bubble colors into a customTheme */ }
+        if (version < 4) persistedState.collections = [];
         return persistedState;
       },
       partialize: (state) => ({
@@ -276,6 +277,7 @@ export const useChatStore = create<ChatState>()(
         phoneStyle: state.phoneStyle,
         exportQuality: state.exportQuality, // ← user's preferred pixel ratio
         savedMockups: state.savedMockups,   // ← persisted history
+        collections: state.collections,     // ← groups of saved mockups
         customTheme: state.customTheme,
       }),
     }
