@@ -77,10 +77,7 @@ export const useChatStore = create<ChatState>()(
             state.setMessages(generateRandomMessages(Math.floor(Math.random() * 5) + 3)); // 3 to 7 messages
           } else {
             state.updatePostConfig(generateRandomPost());
-            state.updateContact({
-              name: generateRandomContact().name,
-              avatar: generateRandomContact().avatar
-            })
+            state.updateContact(generateRandomContact());
           }
         },
         resetState: () => {
