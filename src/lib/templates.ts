@@ -4,9 +4,6 @@ export interface ChatTemplate {
     id: string;
     title: string;
     description: string;
-    emoji: string;
-    color: string;
-    textColor: string;
     platform: Platform;
     contact: Partial<Contact>;
     messages: Omit<Message, "id">[];
@@ -17,9 +14,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = [
         id: "couple-fight",
         title: "Couple Fight",
         description: "The silent treatment escalates fast",
-        emoji: "💔",
-        color: "bg-rose-500/10",
-        textColor: "text-rose-500",
         platform: "imessage",
         contact: { name: "Alex 💙", status: "Last seen recently", avatar: null },
         messages: [
@@ -36,9 +30,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = [
         id: "bestie-recap",
         title: "Bestie Recap",
         description: "Catching up over absolutely nothing",
-        emoji: "🤣",
-        color: "bg-yellow-400/10",
-        textColor: "text-yellow-500",
         platform: "whatsapp",
         contact: { name: "Priya 🌸", status: "Online", avatar: null },
         messages: [
@@ -56,9 +47,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = [
         id: "work-standup",
         title: "Work Standup",
         description: "Corporate chaos in DMs",
-        emoji: "💼",
-        color: "bg-blue-500/10",
-        textColor: "text-blue-500",
         platform: "slack",
         contact: { name: "Jordan — PM", status: "In a meeting", avatar: null },
         messages: [
@@ -75,9 +63,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = [
         id: "making-plans",
         title: "Making Plans",
         description: "Nobody can commit to anything",
-        emoji: "🗓️",
-        color: "bg-violet-500/10",
-        textColor: "text-violet-500",
         platform: "telegram",
         contact: { name: "The Boys 🎮", status: "Online", avatar: null },
         messages: [
@@ -94,9 +79,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = [
         id: "late-night",
         title: "Late Night",
         description: "The 2am totally-friends conversation",
-        emoji: "🌙",
-        color: "bg-indigo-500/10",
-        textColor: "text-indigo-400",
         platform: "instagram",
         contact: { name: "Sam", status: "Active now", avatar: null },
         messages: [
@@ -113,9 +95,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = [
         id: "post-party",
         title: "Post-Party Debrief",
         description: "The morning after recap",
-        emoji: "🎉",
-        color: "bg-pink-500/10",
-        textColor: "text-pink-500",
         platform: "whatsapp",
         contact: { name: "Meera 🔥", status: "Last seen today at 11:32", avatar: null },
         messages: [
